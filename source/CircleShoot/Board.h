@@ -198,6 +198,10 @@ namespace Sexy
 		PowerType mMissileStrikeArmedOldPower;
 		int mStrikeShakeTicks; // board shake after a strike hits, counts down
 
+		// Locked Aim: Q / E held down (so key repeat doesn't keep turning).
+		bool mLockedLeftHeld;
+		bool mLockedRightHeld;
+
 		// ---- Multi game: several copies of the level played at once ----
 		// The Board's own fields always hold one copy (the "loaded" one); the
 		// others wait in mMulti[] and are swapped in to be updated. Outside of
@@ -297,6 +301,8 @@ namespace Sexy
 		void UpdateColorShift();
 		void UpdateInvisible();
 		void UpdateKillerBall();
+		void ApplyLockedAim();
+		void PlaceLockedStrikeAim();
 		bool UpdateLevelSwap();
 		bool BeginLevelSwap();
 		void ClearLevelSwap();
@@ -349,6 +355,7 @@ namespace Sexy
 		virtual void MouseDown(int x, int y, int theClickCount);
 		virtual void KeyChar(char theChar);
 		virtual void KeyDown(KeyCode theKey);
+		virtual void KeyUp(KeyCode theKey);
 		virtual void AddedToManager(WidgetManager *theManager);
 		virtual void RemovedFromManager(WidgetManager *theManager);
 		virtual void ButtonPress(int theId);

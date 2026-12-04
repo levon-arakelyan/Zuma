@@ -37,6 +37,7 @@ add_executable(Zuma WIN32
     ShootSpeedDialog.cpp
     MultiFrogDialog.cpp
     MultiGameDialog.cpp
+    LockedAimDialog.cpp
     LevelSwapDialog.cpp
     ConfirmContinueDialog.cpp
     MoreGamesScreen.cpp

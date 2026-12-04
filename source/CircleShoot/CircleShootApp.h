@@ -105,6 +105,8 @@ namespace Sexy
         int mMultiGameCount;         // 1-4 copies when multi game is on
         bool mMuteGameSfx;           // set while a background Multi game copy updates
         int mLevelSwapIntervalSec;   // 1-60: seconds between board swaps
+        bool mLockedAimMode;         // frog only turns to fixed positions (Q/E)
+        int mLockedAimCount;         // 1-6 evenly spaced positions, first one up
 
         bool IsColorBanned(int theColor) const;
         void RollRandomBannedColors(int theNumColors = -1);
@@ -170,6 +172,7 @@ namespace Sexy
         void DoMultiFrogDialog();
         void DoLevelSwapDialog();
         void DoMultiGameDialog();
+        void DoLockedAimDialog();
         void DoModeHelpDialog(const std::string &theTitle, const std::string &theDescription);
         void DoConfirmContinueDialog(const std::string &theVerboseLevelString, const std::string &theDisplayName, int theScore);
         void DoGetReadyDialog();
@@ -203,6 +206,7 @@ namespace Sexy
         void FinishMultiFrogDialog(bool apply);
         void FinishLevelSwapDialog(bool apply);
         void FinishMultiGameDialog(bool apply);
+        void FinishLockedAimDialog(bool apply);
         void FinishConfirmMainMenuDialog(bool mainMenu);
         void FinishStatsDialog(bool);
 

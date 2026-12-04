@@ -100,6 +100,21 @@ public:
 	void ClearExtraBullets();
 	void ReleaseExtraBullets();
 	Bullet *CreateRotatedBullet(Bullet *theSrc, float theAngleDelta);
+
+	// Locked Aim mode: the frog faces one of mLockedCount evenly spaced
+	// positions (0 = straight up, counted counter-clockwise).
+	enum { kLockedTurnTicks = 30 }; // 0.3 s per turn
+	int mLockedCount;
+	int mLockedIndex;   // not wrapped while a turn is running
+	float mLockedFrom;  // angle the running turn started at
+	int mLockedTicks;   // ticks left in the running turn, 0 = not turning
+	void ResetLockedAim();
+	void SetLockedCount(int theCount);
+	void TurnLocked(int theDirection); // +1 = left (counter-clockwise), -1 = right
+	void UpdateLockedTurn();
+	void FinishLockedTurn();
+	float GetLockedAngle() const;
+
 	void DrawFrogLayers(Graphics *g, float theAngle, int theCX, int theCY, bool hasChamber, bool applyWink, bool drawBase = true, bool drawCover = true);
 };
 void GunDeleteGlobals();

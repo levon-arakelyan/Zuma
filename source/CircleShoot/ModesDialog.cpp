@@ -90,6 +90,8 @@ namespace ModesCatalog
         "Play 1 to 4 copies of the same level at once. Score and level progress are shared; each copy has its own chain, frog and power-ups. "
         "Switch copies with A/D or Left/Right, or jump with 1-4. A warning triangle at the top right shows which other copy has a chain near the hole. "
         "Losing in any copy costs a life and restarts them all; finishing the level in any copy completes it. Can't be combined with Level swap or Multi-frog.";
+    const char *const kLockedAimDescription =
+        "The mouse no longer turns the frog: it can only face 1 to 6 evenly spaced positions, starting straight up. Press Q to turn left and E to turn right. With Missile strike, Q and E also choose where the strike goes.";
     const char *const kLevelSwapDescription =
         "Every few seconds the screen fades to black, then the board changes to a random level as it fades back in. Your chain, gaps, power-ups, score, and level number stay. The path, background, and frog change, and a coin on screen moves to the nearest spot it could appear on the new level. Play continues through the fade. Clearing the level still advances to the next one as usual.";
 
@@ -143,6 +145,7 @@ namespace ModesCatalog
         {Mode_NonStop, Group_GameMechanics, "Non-stop", kNonStopDescription, false},
         {Mode_LevelSwap, Group_Challenges, "Level swap", kLevelSwapDescription, true},
         {Mode_MultiGame, Group_Challenges, "Multi game", kMultiGameDescription, true},
+        {Mode_LockedAim, Group_Challenges, "Locked Aim", kLockedAimDescription, true},
         {Mode_MissileStrike, Group_EasyPeasy, "Missile strike", kMissileStrikeDescription, false},
     };
     static const int kModeCount = sizeof(kModes) / sizeof(kModes[0]);
@@ -326,6 +329,7 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mLevelSwapCheckbox = mModeSlots[ModesCatalog::Mode_LevelSwap].mCheckbox;
     mMissileStrikeCheckbox = mModeSlots[ModesCatalog::Mode_MissileStrike].mCheckbox;
     mMultiGameCheckbox = mModeSlots[ModesCatalog::Mode_MultiGame].mCheckbox;
+    mLockedAimCheckbox = mModeSlots[ModesCatalog::Mode_LockedAim].mCheckbox;
 
     CircleShootApp *app = GetCircleShootApp();
     if (mColorsBanCheckbox != NULL)
@@ -370,6 +374,8 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
         mMissileStrikeCheckbox->mChecked = app->mMissileStrikeMode;
     if (mMultiGameCheckbox != NULL)
         mMultiGameCheckbox->mChecked = app->mMultiGameMode;
+    if (mLockedAimCheckbox != NULL)
+        mLockedAimCheckbox->mChecked = app->mLockedAimMode;
 
     for (int i = 0; i < MAX_BALL_COLORS; i++)
         mPendingBannedColors[i] = app->mBannedColors[i];
@@ -422,6 +428,9 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mPendingMultiGameCount = app->mMultiGameCount;
     if (mPendingMultiGameCount < 1 || mPendingMultiGameCount > 4)
         mPendingMultiGameCount = 2;
+    mPendingLockedAimCount = app->mLockedAimCount;
+    if (mPendingLockedAimCount < 1 || mPendingLockedAimCount > 6)
+        mPendingLockedAimCount = 4;
     mPendingMultiFrogCount = app->mMultiFrogCount;
     if (mPendingMultiFrogCount < 1 || mPendingMultiFrogCount > 4)
         mPendingMultiFrogCount = 2;
@@ -465,6 +474,7 @@ ModesDialog::~ModesDialog()
     mLevelSwapCheckbox = NULL;
     mMissileStrikeCheckbox = NULL;
     mMultiGameCheckbox = NULL;
+    mLockedAimCheckbox = NULL;
 
     delete mModesPane;
     mModesPane = NULL;
@@ -528,6 +538,7 @@ void ModesDialog::PrepareClose()
     mLevelSwapCheckbox = NULL;
     mMissileStrikeCheckbox = NULL;
     mMultiGameCheckbox = NULL;
+    mLockedAimCheckbox = NULL;
 
     delete mModesPane;
     mModesPane = NULL;
@@ -905,6 +916,8 @@ void ModesDialog::OpenModePicker(ModesCatalog::ModeId theId)
         app->DoLevelSwapDialog();
     else if (def->id == ModesCatalog::Mode_MultiGame)
         app->DoMultiGameDialog();
+    else if (def->id == ModesCatalog::Mode_LockedAim)
+        app->DoLockedAimDialog();
 }
 
 void ModesDialog::ButtonMouseEnter(int theId)
@@ -1149,6 +1162,32 @@ void ModesDialog::SetMultiGameSelected(bool selected)
         mMultiGameCheckbox->SetChecked(selected, false);
     if (selected)
         EnforceModeExclusion(ModesCatalog::Mode_MultiGame);
+    MarkDirty();
+}
+
+bool ModesDialog::IsLockedAimSelected() const
+{
+    return mLockedAimCheckbox != NULL && mLockedAimCheckbox->IsChecked();
+}
+
+int ModesDialog::GetLockedAimCount() const
+{
+    return mPendingLockedAimCount;
+}
+
+void ModesDialog::SetLockedAimCount(int theCount)
+{
+    if (theCount < 1)
+        theCount = 1;
+    if (theCount > 6)
+        theCount = 6;
+    mPendingLockedAimCount = theCount;
+}
+
+void ModesDialog::SetLockedAimSelected(bool selected)
+{
+    if (mLockedAimCheckbox != NULL)
+        mLockedAimCheckbox->SetChecked(selected, false);
     MarkDirty();
 }
 

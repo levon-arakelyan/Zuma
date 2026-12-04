@@ -193,6 +193,8 @@ Board::Board(CircleShootApp *theApp)
     mMissileStrikeArmedOldPower = PowerType_None;
     mStrikeShakeTicks = 0;
     mMultiOwnLevelDesc = NULL;
+    mLockedLeftHeld = false;
+    mLockedRightHeld = false;
     mStoppedAdding = false;
     mMultiCount = 1;
     mMultiLoaded = 0;
@@ -319,6 +321,8 @@ void Board::StartLevel()
     mTransitionMgr->Clear();
     mGun->SetFireSpeed(mLevelDesc->mFireSpeed);
     mGun->SetPos(mLevelDesc->mGunX, mLevelDesc->mGunY);
+    mGun->ResetLockedAim(); // levels start facing straight up
+    ApplyLockedAim();
     mSoundMgr->PlayLoop(LoopType_RollIn);
     mLevelBeginning = true;
     mKillerHitFrog = false;
@@ -893,7 +897,10 @@ void Board::SetMissileStrikeSelecting(bool selecting)
     else
         DisarmMissileStrikeBullet();
 
-    gSexyAppBase->SetCursor(selecting ? Sexy::CURSOR_NONE : Sexy::CURSOR_POINTER);
+    // Locked Aim: the crosshair doesn't follow the mouse, so keep the cursor.
+    bool hideCursor = selecting && !mApp->mLockedAimMode;
+    gSexyAppBase->SetCursor(hideCursor ? Sexy::CURSOR_NONE : Sexy::CURSOR_POINTER);
+    PlaceLockedStrikeAim();
     MarkDirty();
 }
 
@@ -1519,6 +1526,8 @@ void Board::MultiStartLevelCopies()
         mParticleMgr->Clear();
         mGun->SetFireSpeed(mLevelDesc->mFireSpeed);
         mGun->SetPos(mLevelDesc->mGunX, mLevelDesc->mGunY);
+        mGun->ResetLockedAim();
+        ApplyLockedAim();
         mSoundMgr->PlayLoop(LoopType_RollIn); // silent: no sound
         mLevelBeginning = true;
         mKillerHitFrog = false;
@@ -2641,6 +2650,59 @@ void Board::UpdateKillerBall()
         mKillerBallCooldown = 1;
 }
 
+// Locked Aim: point the frog at its current position (or along the running turn).
+void Board::ApplyLockedAim()
+{
+    if (!mApp->mLockedAimMode ||
+        (mGameState != GameState_Playing && mGameState != GameState_LevelBegin))
+        return;
+
+    mGun->SetLockedCount(mApp->mLockedAimCount);
+    float anAngle = mGun->GetLockedAngle();
+    if (mGun->GetAngle() != anAngle)
+    {
+        mGun->SetAngle(anAngle);
+        mRecalcGuide = true;
+        MarkDirty();
+    }
+
+    PlaceLockedStrikeAim();
+}
+
+// Locked Aim: put the strike crosshair halfway between the frog and the edge of
+// the board, in the direction the frog faces.
+void Board::PlaceLockedStrikeAim()
+{
+    if (!mApp->mLockedAimMode || !mMissileStrikeSelecting)
+        return;
+
+    // The level's frog spot: the gun's own center moves with the recoil.
+    float x = (float)mLevelDesc->mGunX;
+    float y = (float)mLevelDesc->mGunY;
+    float rad = mGun->GetAngle() - SEXY_PI / 2.0f;
+    float vx = cosf(rad);
+    float vy = -sinf(rad);
+
+    float aDist = 10000.0f;
+    float d;
+    if (vx > 0.001f || vx < -0.001f)
+    {
+        d = ((vx > 0.0f ? (float)mWidth : 0.0f) - x) / vx;
+        if (d < aDist)
+            aDist = d;
+    }
+    if (vy > 0.001f || vy < -0.001f)
+    {
+        d = ((vy > 0.0f ? (float)mHeight : 0.0f) - y) / vy;
+        if (d < aDist)
+            aDist = d;
+    }
+
+    mStrikeMouseX = (int)(x + vx * aDist * 0.5f + 0.5f);
+    mStrikeMouseY = (int)(y + vy * aDist * 0.5f + 0.5f);
+    MarkDirty();
+}
+
 void Board::UpdateMiscStuff()
 {
     bool flag;
@@ -3097,6 +3159,8 @@ void Board::Update()
         }
 
         mApp->mUnk29++;
+        mGun->UpdateLockedTurn();
+        ApplyLockedAim();
         mGun->Update();
         mSpriteMgr->Update();
         mParticleMgr->Update();
@@ -3206,6 +3270,14 @@ void Board::Draw(Graphics *g)
 void Board::MouseMove(int x, int y)
 {
     Widget::MouseMove(x, y);
+
+    // Locked Aim: the mouse turns neither the frog nor the strike.
+    if (mApp->mLockedAimMode)
+    {
+        if (mPauseCount == 0)
+            ApplyLockedAim();
+        return;
+    }
 
     mStrikeMouseX = x;
     mStrikeMouseY = y;
@@ -3323,6 +3395,11 @@ void Board::KeyChar(char theChar)
         return;
 
     char c = toupper(theChar);
+
+    // Locked Aim takes over Q/E (see KeyDown); E is a debug key otherwise.
+    if (mApp->mLockedAimMode && (c == 'Q' || c == 'E'))
+        return;
+
     if (theChar == ' ' && mDialogCount == 0)
     {
         int aTickCount = Sexy::AppGetTickCount();
@@ -3490,9 +3567,32 @@ void Board::KeyDown(KeyCode theKey)
             MultiStartSwitch((mMultiView + 1) % mMultiCount);
     }
 
+    if (mApp->mLockedAimMode && (theKey == (KeyCode)'Q' || theKey == (KeyCode)'E'))
+    {
+        bool isLeft = theKey == (KeyCode)'Q';
+        bool &aHeld = isLeft ? mLockedLeftHeld : mLockedRightHeld;
+        if (!aHeld && mGameState == GameState_Playing && mPauseCount == 0 && mDialogCount == 0 &&
+            mMultiSwitchTicks == 0)
+        {
+            mGun->SetLockedCount(mApp->mLockedAimCount);
+            mGun->TurnLocked(isLeft ? 1 : -1);
+        }
+        aHeld = true;
+    }
+
     // Esc opens the same MENU dialog as the Menu button.
     if (theKey == KEYCODE_ESCAPE && mDialogCount == 0)
         mApp->DoOptionsDialog();
+}
+
+void Board::KeyUp(KeyCode theKey)
+{
+    Widget::KeyUp(theKey);
+
+    if (theKey == (KeyCode)'Q')
+        mLockedLeftHeld = false;
+    else if (theKey == (KeyCode)'E')
+        mLockedRightHeld = false;
 }
 
 void Board::AddedToManager(WidgetManager *theManager)
@@ -3778,6 +3878,9 @@ void Board::Reset(bool gameOver, bool isLevelReset)
 
     mGameState = GameState_LevelBegin;
 
+    mGun->ResetLockedAim();
+    ApplyLockedAim();
+
     mSpriteMgr->ClearHoleFlashes();
     mTransitionMgr->DoLevelBegin(gameOver);
 
@@ -3809,6 +3912,10 @@ void Board::Reset(bool gameOver, bool isLevelReset)
 
 void Board::Pause(bool pause, bool becauseOfDialog)
 {
+    // A dialog may take the key release.
+    mLockedLeftHeld = false;
+    mLockedRightHeld = false;
+
     if (pause)
     {
         if (mPauseCount == 0)

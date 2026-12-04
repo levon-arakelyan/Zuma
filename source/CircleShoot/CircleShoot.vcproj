@@ -141,6 +141,9 @@
 				RelativePath="MultiGameDialog.cpp">
 			</File>
 			<File
+				RelativePath="LockedAimDialog.cpp">
+			</File>
+			<File
 				RelativePath="CircleCommon.cpp">
 			</File>
 			<File

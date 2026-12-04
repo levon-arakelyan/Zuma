@@ -189,6 +189,8 @@ Gun::Gun()
     mCachedGunImage = NULL;
     mCachedGunAngle = 0.0f;
     mShowNextBall = true;
+    mLockedCount = 1;
+    ResetLockedAim();
 }
 
 Gun::~Gun()
@@ -308,6 +310,60 @@ void Gun::SetAngle(float theAngle)
 {
     mAngle = theAngle;
     CalcAngle();
+}
+
+void Gun::ResetLockedAim()
+{
+    mLockedIndex = 0;
+    mLockedFrom = 0.0f;
+    mLockedTicks = 0;
+}
+
+void Gun::SetLockedCount(int theCount)
+{
+    if (theCount < 1)
+        theCount = 1;
+    if (theCount == mLockedCount)
+        return;
+
+    mLockedCount = theCount;
+    ResetLockedAim();
+}
+
+void Gun::TurnLocked(int theDirection)
+{
+    if (mLockedCount < 2)
+        return;
+
+    // A press during a turn continues smoothly from where the frog is now.
+    mLockedFrom = GetLockedAngle();
+    mLockedIndex += theDirection;
+    mLockedTicks = kLockedTurnTicks;
+}
+
+void Gun::UpdateLockedTurn()
+{
+    if (mLockedTicks > 0 && --mLockedTicks == 0)
+        FinishLockedTurn();
+}
+
+void Gun::FinishLockedTurn()
+{
+    mLockedTicks = 0;
+    mLockedIndex %= mLockedCount;
+    if (mLockedIndex < 0)
+        mLockedIndex += mLockedCount;
+}
+
+float Gun::GetLockedAngle() const
+{
+    float aTarget = SEXY_PI + mLockedIndex * (SEXY_PI * 2.0f) / mLockedCount;
+    if (mLockedTicks <= 0)
+        return aTarget;
+
+    // Cubic ease-out: starts fast, ends slow.
+    float aLeft = (float)mLockedTicks / (float)kLockedTurnTicks;
+    return aTarget + (mLockedFrom - aTarget) * aLeft * aLeft * aLeft;
 }
 
 void Gun::DrawFrogLayers(Graphics *g, float theAngle, int theCX, int theCY, bool hasChamber, bool applyWink, bool drawBase, bool drawCover)
@@ -617,6 +673,7 @@ bool Gun::StartFire(bool recoil)
     mCenterY = mRecoilY1;
 
     Bullet *aBullet = mBullet;
+    aBullet->SetRotation(mAngle); // CalcAngle reads the shot direction back from here
     float rad = mAngle - (SEXY_PI / 2);
     float vx = cosf(rad);
     float vy = -sinf(rad);
@@ -1029,7 +1086,14 @@ void Gun::CalcAngle()
         return;
     }
 
-    RotateXY(aPointX, aPointY, mCenterX, mCenterY, mAngle);
+    // Locked Aim: the frog may keep turning after a shot; the ball leaves along
+    // the direction it was fired in.
+    float anAngle = mAngle;
+    CircleShootApp *app = GetCircleShootApp();
+    if (mState == GunState_Firing && app != NULL && app->mLockedAimMode)
+        anAngle = mBullet->GetRotation();
+
+    RotateXY(aPointX, aPointY, mCenterX, mCenterY, anAngle);
     mBullet->SetPos(aPointX, aPointY);
-    mBullet->SetRotation(mAngle);
+    mBullet->SetRotation(anAngle);
 }
