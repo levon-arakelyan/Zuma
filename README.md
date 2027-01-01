@@ -1,3 +1,23 @@
+# Zuma Gamemodes
+
+An unofficial fan mod of Zuma Deluxe that adds 23 game modes - challenges, rule changes and helpers you can switch on and combine from a new **Modes** button on the main menu. Modes and their settings are remembered between sessions.
+
+**[Download the latest release](https://github.com/levon-arakelyan/Zuma/releases/latest)**
+
+You need your own copy of Zuma Deluxe for PC; the mod contains no game files. To install, copy your Zuma Deluxe folder, put `ZumaGamemodes.exe` and `bass.dll` from the release into the copy (replacing its `bass.dll`), and run `ZumaGamemodes.exe`. Full instructions, the list of modes and controls are in the `README.txt` included in the release.
+
+| Group | Modes |
+|---|---|
+| Challenges | Colors ban, Moving hole, Sonic speed, Ugly chain, Color shift, Invisible, Killer Ball, Multi-frog, Level swap, Multi game, Locked Aim, Mini-Game |
+| Game Mechanics | Unpowered, No swap, Comboless, Gap free, Chain count, Bankrupt, Base Minimum, Auto-advance, Shoot speed, Non-stop |
+| Easy Peasy | Missile strike |
+
+To build the release package yourself, run `make-release.ps1` (it builds the game and writes `dist/ZumaGamemodes-v<version>.zip`). The mod's name and version are in `source/CircleShoot/ModInfo.h`.
+
+Not affiliated with or endorsed by PopCap Games or Electronic Arts. The mod is built on the Zuma Deluxe decompilation described below.
+
+---
+
 # Zuma Deluxe Decompilation
 
 Based on reverse engineering of Mac and Windows executables distributed on PopCap.com.
