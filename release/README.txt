@@ -14,6 +14,8 @@ WHAT YOU NEED
 - Windows.
 - Your own copy of Zuma Deluxe for PC. The mod contains no game files:
   it uses the images, sounds, music and levels from your installation.
+  It does include a newer sound library (bass.dll, BASS 2.4), which it
+  needs instead of the game's original one.
 
 
 INSTALL
@@ -22,7 +24,9 @@ INSTALL
    and bass.dll in it).
 2. Copy the whole folder somewhere else, for example "Zuma Gamemodes".
    Using a copy keeps your original game and its saves untouched.
-3. Put ZumaGamemodes.exe into the copied folder.
+3. Put ZumaGamemodes.exe and bass.dll into the copied folder. Replace
+   the bass.dll that is already there. This is why you use a copy: the
+   original game may not work with the newer bass.dll.
 4. Run ZumaGamemodes.exe.
 
 On the first launch the mod copies your original game's settings (volume,
@@ -108,5 +112,8 @@ community reconstruction of the game's code.
 This product includes portions of the PopCap Games Framework,
 (c) 2005-2009 PopCap Games, Inc. All rights reserved.
 (http://popcapframework.sourceforge.net/)
+
+Sound and music use the BASS audio library (bass.dll), (c) Un4seen
+Developments, https://www.un4seen.com/ - free for non-commercial use.
 
 See "PopCap Framework License.txt" and "Other Licenses.txt".

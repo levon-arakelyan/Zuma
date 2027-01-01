@@ -1,8 +1,11 @@
 # Builds Zuma Gamemodes and packages it for players:
-#   dist\ZumaGamemodes-v<version>\      ZumaGamemodes.exe, README.txt, licenses
+#   dist\ZumaGamemodes-v<version>\      ZumaGamemodes.exe, bass.dll, README.txt, licenses
 #   dist\ZumaGamemodes-v<version>.zip
 # The version comes from source\CircleShoot\ModInfo.h (kModVersion).
 # No game files are included: players use their own copy of Zuma Deluxe.
+# bass.dll (BASS 2.4, free for non-commercial use) is included because the
+# build uses the BASS 2.4 API and the game ships an older bass.dll. It is taken
+# from TestGame\bass.dll.
 #
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File make-release.ps1 [-NoBuild]
 param([switch]$NoBuild)
@@ -35,6 +38,12 @@ if (Test-Path $zip) { Remove-Item -Force $zip }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 Copy-Item $exe (Join-Path $out "ZumaGamemodes.exe")
+
+$bass = "TestGame\bass.dll"
+if (-not (Test-Path $bass)) { throw "Missing $bass (BASS 2.4 from https://www.un4seen.com/)" }
+$bassVersion = (Get-Item $bass).VersionInfo.FileVersion
+if ($bassVersion -notlike "2.4*") { throw "$bass is version $bassVersion; the build needs BASS 2.4" }
+Copy-Item $bass (Join-Path $out "bass.dll")
 Copy-Item "PopCap Framework License.txt" $out
 Copy-Item "Other Licenses.txt" $out
 

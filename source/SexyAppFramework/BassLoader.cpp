@@ -13,7 +13,13 @@ static void CheckBassFunction(unsigned int theFunc, const char *theName)
 	if (theFunc==0)
 	{
 		char aBuf[1024];
+#ifdef BASS2
+		sprintf(aBuf,"%s function not found in bass.dll.\n\n"
+			"This game needs BASS 2.4. Put the bass.dll that came with it next to the .exe "
+			"(replacing the game's original bass.dll).",theName);
+#else
 		sprintf(aBuf,"%s function not found in bass.dll",theName);
+#endif
 		MessageBoxA(NULL,aBuf,"Error",MB_OK | MB_ICONERROR);
 		exit(0);
 	}
