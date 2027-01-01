@@ -34,6 +34,7 @@
 #include "MultiGameDialog.h"
 #include "LockedAimDialog.h"
 #include "MiniGameDialog.h"
+#include "ModeDefaults.h"
 #include "LevelSwapDialog.h"
 #include "ConfirmContinueDialog.h"
 #include "StatsDialog.h"
@@ -90,63 +91,63 @@ CircleShootApp::CircleShootApp()
     mMaxPlays = 0;
     mMaxTime = 0;
     mColorsBanMode = false;
-    mColorsBanRandom = false;
-    mColorsBanRandomCount = 1;
+    mColorsBanRandom = ModeDefaults::kColorsBanRandom;
+    mColorsBanRandomCount = ModeDefaults::kColorsBanRandomCount;
     for (int i = 0; i < MAX_BALL_COLORS; i++)
     {
-        mBannedColors[i] = false;
+        mBannedColors[i] = ModeDefaults::kBannedColor;
         mActiveBannedColors[i] = false;
     }
     mUnpoweredMode = false;
     for (int i = 0; i < PowerType_Max; i++)
-        mDisabledPowerUps[i] = false;
+        mDisabledPowerUps[i] = ModeDefaults::kDisabledPowerUp;
     mNoSwapMode = false;
     mSonicMode = false;
     mMachineGunMode = false;
     mUglyChainMode = false;
     mMovingHoleMode = false;
-    mChainSpeedMultiplier = 1.0f;
-    mMovingHoleSpeed = 20; // ~old 0.5s crawl rate; 100 = Ultra fast (~0.1s)
+    mChainSpeedMultiplier = ModeDefaults::kChainSpeedMultiplier;
+    mMovingHoleSpeed = ModeDefaults::kMovingHoleSpeed; // ~old 0.5s crawl rate; 100 = Ultra fast (~0.1s)
     mCombolessMode = false;
     mGapFreeMode = false;
     mChainCountMode = false;
-    mChainBonusThreshold = 5; // vanilla chain bonus starts at 5 clears
-    mChainBonusDisabled = false;
+    mChainBonusThreshold = ModeDefaults::kChainBonusThreshold; // the normal game starts the chain bonus at 5 clears
+    mChainBonusDisabled = ModeDefaults::kChainBonusDisabled;
     mBankruptMode = false;
     mColorShiftMode = false;
-    mColorShiftHz = 3.0f;
+    mColorShiftHz = ModeDefaults::kColorShiftSec;
     for (int i = 0; i < MAX_BALL_COLORS; i++)
     {
         mColorShiftMap[i] = (i + 1) % MAX_BALL_COLORS;
-        mColorShiftEnabled[i] = true;
+        mColorShiftEnabled[i] = ModeDefaults::kColorShiftEnabled;
     }
-    mColorShiftRandom = true;
+    mColorShiftRandom = ModeDefaults::kColorShiftRandom;
     mInvisibleMode = false;
-    mInvisibleDurationSec = 3.0f;
-    mInvisibleIntervalSec = 5.0f;
-    mInvisiblePercent = 50;
+    mInvisibleDurationSec = ModeDefaults::kInvisibleDurationSec;
+    mInvisibleIntervalSec = ModeDefaults::kInvisibleIntervalSec;
+    mInvisiblePercent = ModeDefaults::kInvisiblePercent;
     mBaseMinimumMode = false;
     mAutoAdvanceMode = false;
     mKillerBallMode = false;
-    mKillerBallIntervalSec = 10.0f;
-    mKillerBallFlightSec = 10.0f;
+    mKillerBallIntervalSec = ModeDefaults::kKillerBallIntervalSec;
+    mKillerBallFlightSec = ModeDefaults::kKillerBallFlightSec;
     mLightSpeedMode = false;
     mShootSpeedMode = false;
-    mShootSpeedMultiplier = 1.0f;
-    mShootSpeedInstant = false;
+    mShootSpeedMultiplier = ModeDefaults::kShootSpeedMultiplier;
+    mShootSpeedInstant = ModeDefaults::kShootSpeedInstant;
     mMultiFrogMode = false;
-    mMultiFrogCount = 2;
+    mMultiFrogCount = ModeDefaults::kMultiFrogCount;
     mNonStopMode = false;
     mLevelSwapMode = false;
     mMissileStrikeMode = false;
     mMultiGameMode = false;
-    mMultiGameCount = 2;
+    mMultiGameCount = ModeDefaults::kMultiGameCount;
     mMuteGameSfx = false;
-    mLevelSwapIntervalSec = 5;
+    mLevelSwapIntervalSec = ModeDefaults::kLevelSwapIntervalSec;
     mLockedAimMode = false;
-    mLockedAimCount = 4;
+    mLockedAimCount = ModeDefaults::kLockedAimCount;
     mMiniGameMode = false;
-    mMiniGamePercent = 70;
+    mMiniGamePercent = ModeDefaults::kMiniGamePercent;
 }
 
 CircleShootApp::~CircleShootApp()
@@ -185,6 +186,10 @@ void CircleShootApp::Init()
 
     gThreadRand.SRand(Sexy::Rand());
     gAppRand.SRand(Sexy::Rand());
+
+    // Restore the modes chosen in the previous session (needs gAppRand for
+    // random banned colors).
+    LoadModesFromRegistry();
 
     this->mProfileMgr->Load();
     this->mHighScoreMgr->Load();
@@ -1601,7 +1606,209 @@ void CircleShootApp::FinishModesDialog(bool apply)
             mLevelSwapIntervalSec = 1;
         if (mLevelSwapIntervalSec > 60)
             mLevelSwapIntervalSec = 60;
+
+        SaveModesToRegistry();
     }
+}
+
+// Modes are kept in the registry under PopCap\Zuma\Modes, next to the game's
+// other settings, so they survive closing the game. Floats are stored as
+// thousandths.
+static const char *kModesKey = "Modes\\";
+
+static std::string ModeValueName(const char *theName, int theIndex = -1)
+{
+    std::string aName = std::string(kModesKey) + theName;
+    if (theIndex >= 0)
+        aName += StrFormat("%d", theIndex);
+    return aName;
+}
+
+static int FloatToMilli(float theValue)
+{
+    return (int)(theValue * 1000.0f + (theValue >= 0.0f ? 0.5f : -0.5f));
+}
+
+void CircleShootApp::SaveModesToRegistry()
+{
+    RegistryWriteInteger(ModeValueName("Version"), 1);
+
+    RegistryWriteBoolean(ModeValueName("ColorsBan"), mColorsBanMode);
+    RegistryWriteBoolean(ModeValueName("ColorsBanRandom"), mColorsBanRandom);
+    RegistryWriteInteger(ModeValueName("ColorsBanRandomCount"), mColorsBanRandomCount);
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+        RegistryWriteBoolean(ModeValueName("BannedColor", i), mBannedColors[i]);
+
+    RegistryWriteBoolean(ModeValueName("Unpowered"), mUnpoweredMode);
+    for (int i = 0; i < PowerType_Max; i++)
+        RegistryWriteBoolean(ModeValueName("DisabledPowerUp", i), mDisabledPowerUps[i]);
+
+    RegistryWriteBoolean(ModeValueName("NoSwap"), mNoSwapMode);
+    RegistryWriteBoolean(ModeValueName("Sonic"), mSonicMode);
+    RegistryWriteInteger(ModeValueName("ChainSpeedMilli"), FloatToMilli(mChainSpeedMultiplier));
+    RegistryWriteBoolean(ModeValueName("UglyChain"), mUglyChainMode);
+    RegistryWriteBoolean(ModeValueName("MovingHole"), mMovingHoleMode);
+    RegistryWriteInteger(ModeValueName("MovingHoleSpeed"), mMovingHoleSpeed);
+    RegistryWriteBoolean(ModeValueName("Comboless"), mCombolessMode);
+    RegistryWriteBoolean(ModeValueName("GapFree"), mGapFreeMode);
+    RegistryWriteBoolean(ModeValueName("ChainCount"), mChainCountMode);
+    RegistryWriteInteger(ModeValueName("ChainBonusThreshold"), mChainBonusThreshold);
+    RegistryWriteBoolean(ModeValueName("ChainBonusDisabled"), mChainBonusDisabled);
+    RegistryWriteBoolean(ModeValueName("Bankrupt"), mBankruptMode);
+
+    RegistryWriteBoolean(ModeValueName("ColorShift"), mColorShiftMode);
+    RegistryWriteInteger(ModeValueName("ColorShiftMilli"), FloatToMilli(mColorShiftHz));
+    RegistryWriteBoolean(ModeValueName("ColorShiftRandom"), mColorShiftRandom);
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        RegistryWriteInteger(ModeValueName("ColorShiftMap", i), mColorShiftMap[i]);
+        RegistryWriteBoolean(ModeValueName("ColorShiftEnabled", i), mColorShiftEnabled[i]);
+    }
+
+    RegistryWriteBoolean(ModeValueName("Invisible"), mInvisibleMode);
+    RegistryWriteInteger(ModeValueName("InvisibleDurationMilli"), FloatToMilli(mInvisibleDurationSec));
+    RegistryWriteInteger(ModeValueName("InvisibleIntervalMilli"), FloatToMilli(mInvisibleIntervalSec));
+    RegistryWriteInteger(ModeValueName("InvisiblePercent"), mInvisiblePercent);
+
+    RegistryWriteBoolean(ModeValueName("BaseMinimum"), mBaseMinimumMode);
+    RegistryWriteBoolean(ModeValueName("AutoAdvance"), mAutoAdvanceMode);
+
+    RegistryWriteBoolean(ModeValueName("KillerBall"), mKillerBallMode);
+    RegistryWriteInteger(ModeValueName("KillerBallIntervalMilli"), FloatToMilli(mKillerBallIntervalSec));
+    RegistryWriteInteger(ModeValueName("KillerBallFlightMilli"), FloatToMilli(mKillerBallFlightSec));
+
+    RegistryWriteBoolean(ModeValueName("ShootSpeed"), mShootSpeedMode);
+    RegistryWriteInteger(ModeValueName("ShootSpeedMilli"), FloatToMilli(mShootSpeedMultiplier));
+    RegistryWriteBoolean(ModeValueName("ShootSpeedInstant"), mShootSpeedInstant);
+
+    RegistryWriteBoolean(ModeValueName("MultiFrog"), mMultiFrogMode);
+    RegistryWriteInteger(ModeValueName("MultiFrogCount"), mMultiFrogCount);
+    RegistryWriteBoolean(ModeValueName("NonStop"), mNonStopMode);
+    RegistryWriteBoolean(ModeValueName("LevelSwap"), mLevelSwapMode);
+    RegistryWriteInteger(ModeValueName("LevelSwapIntervalSec"), mLevelSwapIntervalSec);
+    RegistryWriteBoolean(ModeValueName("MissileStrike"), mMissileStrikeMode);
+    RegistryWriteBoolean(ModeValueName("MultiGame"), mMultiGameMode);
+    RegistryWriteInteger(ModeValueName("MultiGameCount"), mMultiGameCount);
+    RegistryWriteBoolean(ModeValueName("LockedAim"), mLockedAimMode);
+    RegistryWriteInteger(ModeValueName("LockedAimCount"), mLockedAimCount);
+    RegistryWriteBoolean(ModeValueName("MiniGame"), mMiniGameMode);
+    RegistryWriteInteger(ModeValueName("MiniGamePercent"), mMiniGamePercent);
+}
+
+// Each value is read only if present, so a missing value keeps its default.
+static void ReadModeBool(CircleShootApp *theApp, const char *theName, bool *theValue, int theIndex = -1)
+{
+    bool aValue;
+    if (theApp->RegistryReadBoolean(ModeValueName(theName, theIndex), &aValue))
+        *theValue = aValue;
+}
+
+static void ReadModeInt(CircleShootApp *theApp, const char *theName, int *theValue, int theMin, int theMax, int theIndex = -1)
+{
+    int aValue;
+    if (theApp->RegistryReadInteger(ModeValueName(theName, theIndex), &aValue))
+    {
+        if (aValue < theMin)
+            aValue = theMin;
+        if (aValue > theMax)
+            aValue = theMax;
+        *theValue = aValue;
+    }
+}
+
+static void ReadModeMilli(CircleShootApp *theApp, const char *theName, float *theValue, float theMin, float theMax)
+{
+    int aValue;
+    if (theApp->RegistryReadInteger(ModeValueName(theName), &aValue))
+    {
+        float aFloat = aValue / 1000.0f;
+        if (aFloat < theMin)
+            aFloat = theMin;
+        if (aFloat > theMax)
+            aFloat = theMax;
+        *theValue = aFloat;
+    }
+}
+
+void CircleShootApp::LoadModesFromRegistry()
+{
+    int aVersion = 0;
+    if (!RegistryReadInteger(ModeValueName("Version"), &aVersion) || aVersion < 1)
+        return;
+
+    ReadModeBool(this, "ColorsBan", &mColorsBanMode);
+    ReadModeBool(this, "ColorsBanRandom", &mColorsBanRandom);
+    ReadModeInt(this, "ColorsBanRandomCount", &mColorsBanRandomCount, 1, 5);
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+        ReadModeBool(this, "BannedColor", &mBannedColors[i], i);
+
+    ReadModeBool(this, "Unpowered", &mUnpoweredMode);
+    for (int i = 0; i < PowerType_Max; i++)
+        ReadModeBool(this, "DisabledPowerUp", &mDisabledPowerUps[i], i);
+
+    ReadModeBool(this, "NoSwap", &mNoSwapMode);
+    ReadModeBool(this, "Sonic", &mSonicMode);
+    ReadModeMilli(this, "ChainSpeedMilli", &mChainSpeedMultiplier, 0.01f, 100.0f);
+    ReadModeBool(this, "UglyChain", &mUglyChainMode);
+    ReadModeBool(this, "MovingHole", &mMovingHoleMode);
+    ReadModeInt(this, "MovingHoleSpeed", &mMovingHoleSpeed, 0, 100);
+    ReadModeBool(this, "Comboless", &mCombolessMode);
+    ReadModeBool(this, "GapFree", &mGapFreeMode);
+    ReadModeBool(this, "ChainCount", &mChainCountMode);
+    ReadModeInt(this, "ChainBonusThreshold", &mChainBonusThreshold, 1, 20);
+    ReadModeBool(this, "ChainBonusDisabled", &mChainBonusDisabled);
+    ReadModeBool(this, "Bankrupt", &mBankruptMode);
+
+    ReadModeBool(this, "ColorShift", &mColorShiftMode);
+    ReadModeMilli(this, "ColorShiftMilli", &mColorShiftHz, 1.0f, 10.0f);
+    ReadModeBool(this, "ColorShiftRandom", &mColorShiftRandom);
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        ReadModeInt(this, "ColorShiftMap", &mColorShiftMap[i], 0, MAX_BALL_COLORS - 1, i);
+        ReadModeBool(this, "ColorShiftEnabled", &mColorShiftEnabled[i], i);
+    }
+
+    ReadModeBool(this, "Invisible", &mInvisibleMode);
+    ReadModeMilli(this, "InvisibleDurationMilli", &mInvisibleDurationSec, 0.1f, 1000.0f);
+    ReadModeMilli(this, "InvisibleIntervalMilli", &mInvisibleIntervalSec, 0.1f, 1000.0f);
+    ReadModeInt(this, "InvisiblePercent", &mInvisiblePercent, 4, 100);
+
+    ReadModeBool(this, "BaseMinimum", &mBaseMinimumMode);
+    ReadModeBool(this, "AutoAdvance", &mAutoAdvanceMode);
+
+    ReadModeBool(this, "KillerBall", &mKillerBallMode);
+    ReadModeMilli(this, "KillerBallIntervalMilli", &mKillerBallIntervalSec, 0.1f, 1000.0f);
+    ReadModeMilli(this, "KillerBallFlightMilli", &mKillerBallFlightSec, 0.1f, 1000.0f);
+
+    ReadModeBool(this, "ShootSpeed", &mShootSpeedMode);
+    ReadModeMilli(this, "ShootSpeedMilli", &mShootSpeedMultiplier, 0.1f, 5.0f);
+    ReadModeBool(this, "ShootSpeedInstant", &mShootSpeedInstant);
+
+    ReadModeBool(this, "MultiFrog", &mMultiFrogMode);
+    ReadModeInt(this, "MultiFrogCount", &mMultiFrogCount, 1, 4);
+    ReadModeBool(this, "NonStop", &mNonStopMode);
+    ReadModeBool(this, "LevelSwap", &mLevelSwapMode);
+    ReadModeInt(this, "LevelSwapIntervalSec", &mLevelSwapIntervalSec, 1, 60);
+    ReadModeBool(this, "MissileStrike", &mMissileStrikeMode);
+    ReadModeBool(this, "MultiGame", &mMultiGameMode);
+    ReadModeInt(this, "MultiGameCount", &mMultiGameCount, 1, 4);
+    ReadModeBool(this, "LockedAim", &mLockedAimMode);
+    ReadModeInt(this, "LockedAimCount", &mLockedAimCount, 1, 6);
+    ReadModeBool(this, "MiniGame", &mMiniGameMode);
+    ReadModeInt(this, "MiniGamePercent", &mMiniGamePercent, 50, 100);
+    NormalizeColorShiftMap(mColorShiftMap, mColorShiftEnabled);
+
+    // Same derived state FinishModesDialog sets up.
+    mMachineGunMode = false;
+    mShootSpeedInstant = mShootSpeedMode && mShootSpeedInstant;
+    mLightSpeedMode = mShootSpeedMode && mShootSpeedInstant;
+    if (mMultiGameMode)
+    {
+        mLevelSwapMode = false;
+        mMultiFrogMode = false;
+    }
+    gBallRadius = mMiniGameMode ? (kNormalBallRadius * mMiniGamePercent + 50) / 100 : kNormalBallRadius;
+    RollRandomBannedColors();
 }
 
 void CircleShootApp::FinishColorsBanDialog(bool apply)

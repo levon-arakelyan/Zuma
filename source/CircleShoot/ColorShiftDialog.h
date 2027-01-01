@@ -54,6 +54,11 @@ namespace Sexy
     private:
         void SetSecFromSlider(double theVal);
         void UpdateColorCheckboxesForRandom();
+        // Make theSrc turn into theDest (theDest == theSrc: stop shifting it).
+        // The color that went to theDest takes theSrc's old target instead,
+        // so the mapping stays one-to-one.
+        void SetTarget(int theSrc, int theDest);
+        void SyncColorCheckboxes();
         static float SnapSec(float theValue);
         static double SecToSlider(float theSec);
     };

@@ -11,6 +11,7 @@
 #include "CircleCheckbox.h"
 #include "CircleCommon.h"
 #include "ChainCountDialog.h"
+#include "ModeDefaults.h"
 #include "Res.h"
 
 #include <math.h>
@@ -28,7 +29,7 @@ namespace ChainCountDialogGraphics
 
     const int kMinThreshold = 1;
     const int kMaxThreshold = 20;
-    const int kDefaultThreshold = 5;
+    const int kDefaultThreshold = ModeDefaults::kChainBonusThreshold;
     const int kThresholdStep = 1;
     const float kSliderSpan = (float)(kMaxThreshold - kMinThreshold);
 

@@ -430,6 +430,34 @@ MemoryImage *Sexy::CutoutImageFromAlpha(MemoryImage *theBackgroundImage, MemoryI
     return theImage;
 }
 
+bool Sexy::NormalizeColorShiftMap(int theMap[MAX_BALL_COLORS], bool theEnabled[MAX_BALL_COLORS])
+{
+    bool aUsed[MAX_BALL_COLORS];
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+        aUsed[i] = false;
+
+    bool aValid = true;
+    for (int i = 0; i < MAX_BALL_COLORS && aValid; i++)
+    {
+        int aDest = theEnabled[i] ? theMap[i] : i;
+        if (aDest < 0 || aDest >= MAX_BALL_COLORS || aUsed[aDest] || (theEnabled[i] && aDest == i))
+            aValid = false;
+        else
+            aUsed[aDest] = true;
+    }
+
+    if (aValid)
+        return true;
+
+    // Default: every color turns into the next one.
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        theMap[i] = (i + 1) % MAX_BALL_COLORS;
+        theEnabled[i] = true;
+    }
+    return false;
+}
+
 void Sexy::FillCircle(Graphics *g, int x, int y, int theRadius)
 {
     Span aSpans[8192];

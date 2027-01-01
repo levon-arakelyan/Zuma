@@ -12,6 +12,8 @@
 #include <SexyAppFramework/SexyAppBase.h>
 
 #include "CircleShootApp.h"
+#include "CircleButton.h"
+#include "ModeDefaults.h"
 #include "CircleCheckbox.h"
 #include "CircleCommon.h"
 #include "ModesDialog.h"
@@ -46,61 +48,61 @@ namespace ModesCatalog
     const char *const kEmptyFooter = "";
     const char *const kApplyLabel = "Apply";
     const char *const kCancelLabel = "Cancel";
+    const char *const kResetLabel = "Reset to defaults";
 
     // --- Descriptions ---
     const char *const kColorsBanDescription =
-        "Choose which colors you cannot destroy directly, or randomly ban 1-5 colors each round. Matching three or more of a banned color causes you to lose.";
+        "Matching three or more of a banned color makes you lose. Pick the colors, or ban 1-5 random ones each round.";
     const char *const kUnpoweredDescription =
-        "Choose which power-ups are disabled and will not appear on the chain.";
+        "The power-ups you pick never appear.";
     const char *const kNoSwapDescription =
-        "The frog cannot swap colors with right-click, and the next ball color is hidden.";
+        "No right-click swap, and the next ball is hidden.";
     const char *const kSonicDescription =
-        "Increase the ball chain speed. When enabled, choose a multiplier from 1x to 10x (in 0.5 steps).";
+        "The chain moves faster: 1x to 10x.";
     const char *const kUglyChainDescription =
-        "The rolling chain never places the same color next to itself. Every neighbor pair is a different color.";
+        "No two neighboring balls share a color.";
     const char *const kMovingHoleDescription =
-        "The end hole crawls backward along the path at a speed you choose, so the chain has less and less distance before it falls in.";
+        "The hole crawls back along the path, leaving the chain less and less room.";
     const char *const kCombolessDescription =
-        "Combos are disabled. Matching groups no longer suck together across gaps, and clears do not chain-react into further clears.";
+        "No combos: groups don't pull together across gaps, and clears don't chain-react.";
     const char *const kGapFreeDescription =
-        "Gap bonuses are disabled. Clearing through a gap awards normal points only.";
+        "No gap bonuses.";
     const char *const kChainCountDescription =
-        "Choose how many clears in a row are required before the chain bonus starts (1-20). Optionally disable the chain bonus entirely.";
+        "Set how many clears in a row start the chain bonus (1-20), or turn the bonus off.";
     const char *const kBankruptDescription =
-        "No coins appear. It never spawns during the level.";
+        "No coins appear.";
     const char *const kColorShiftDescription =
-        "All balls on the rolling chain periodically change color. Enable colors to shift, choose each destination, set the interval (1-10 sec), or use random remapping.";
+        "Chain balls change color every 1-10 seconds, at random or by a mapping you set.";
     const char *const kInvisibleDescription =
-        "Periodically hide a random percent of chain balls. Choose duration, wave interval, and how many balls go invisible.";
+        "Waves of chain balls turn invisible. Set how long, how often and how many.";
     const char *const kBaseMinimumDescription =
-        "Strip the game to minimum: no HUD or path art, pitch-black levels, colored circles instead of sprites, no particles or trail highlights.";
+        "Bare visuals: colored circles on black, with no HUD, path art or effects.";
     const char *const kAutoAdvanceDescription =
-        "Levels start and advance immediately with no path-cracking or stage transition animations. After a loss, the level restarts immediately (or shows results on game over).";
+        "No level intros or transitions. After a loss, the level restarts at once.";
     const char *const kKillerBallDescription =
-        "Periodically a chain ball becomes a killer and flies at the frog. Shoot it with the matching color to destroy it. Choose spawn interval and flight time.";
+        "Now and then a chain ball flies at the frog. Hit it with its color to destroy it. Set how often and how fast.";
     const char *const kShootSpeedDescription =
-        "Change how fast frog shots travel. Choose a multiplier from 0.1x to 5x, or make shots reach their destination instantly.";
+        "Shots fly 0.1x to 5x as fast, or arrive instantly.";
     const char *const kMultiFrogDescription =
-        "Adds extra frogs in the original frog space. Each frog shows an equal slice of the sprite (for example 3 frogs each show one third). Choose 1 to 4 frogs. Each shot fires one ball per frog. The cursor frog is drawn on top.";
+        "1-4 frogs share the frog's spot, each showing a slice of it. Each shot fires one ball per frog.";
     const char *const kNonStopDescription =
-        "If the chain splits, leftover balls toward the hole keep rolling instead of waiting for the rest of the train. Suck-back and the usual slowdown near the end are unchanged.";
+        "When the chain splits, the part nearer the hole keeps rolling.";
     const char *const kMissileStrikeDescription =
-        "Adds a missile strike button under your lives. Click it to aim (the game keeps running), then click anywhere to fire the ball in the frog's mouth as a bomb, straight at that spot. It explodes on the first chain ball it touches with 1.3x the blast of a regular bomb. Right-click backs out for free. After each strike the button recharges for 15 seconds.";
+        "A button under your lives turns your ball into a bomb (1.3x blast) fired at any spot. Right-click cancels. Recharges in 15 seconds.";
     const char *const kMultiGameDescription =
-        "Play 1 to 4 copies of the same level at once. Score and level progress are shared; each copy has its own chain, frog and power-ups. "
-        "Switch copies with A/D or Left/Right, or jump with 1-4. A warning triangle at the top right shows which other copy has a chain near the hole. "
-        "Losing in any copy costs a life and restarts them all; finishing the level in any copy completes it. Can't be combined with Level swap or Multi-frog.";
+        "Play 1-4 copies of the level at once, sharing score and lives. Switch with A/D, arrows or 1-4. A loss in any copy restarts all; finishing any copy wins. Not with Level swap or Multi-frog.";
     const char *const kLockedAimDescription =
-        "The mouse no longer turns the frog: it can only face 1 to 6 evenly spaced positions, starting straight up. Press Q to turn left and E to turn right. With Missile strike, Q and E also choose where the strike goes.";
+        "The frog faces only 1-6 fixed directions, starting straight up. Q turns left, E turns right; they also aim Missile strike.";
     const char *const kMiniGameDescription =
-        "Play with smaller balls. Choose their size, from 50% to 100% of normal. Smaller balls are harder to hit, but more of them fit on the path.";
+        "Smaller balls: 50-100% of normal. Harder to hit, but more fit on the path.";
     const char *const kLevelSwapDescription =
-        "Every few seconds the screen fades to black, then the board changes to a random level as it fades back in. Your chain, gaps, power-ups, score, and level number stay. The path, background, and frog change, and a coin on screen moves to the nearest spot it could appear on the new level. Play continues through the fade. Clearing the level still advances to the next one as usual.";
+        "Every few seconds the board fades into a random level. Your chain, score and progress carry over.";
 
     // --- Widget ids ---
     const int kGroupListId = 0;
     const int kModesScrollbarId = 1;
     const int kHitIdBase = 100;
+    const int kResetButtonId = 500;
 
     // --- Groups (order = left-list order) ---
     struct GroupDef
@@ -282,6 +284,7 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mDividerX = 0;
     mTooltip = new ModeHelpTooltip();
     mModesPane = new ModesPane(this);
+    mResetButton = MakeButton(ModesCatalog::kResetButtonId, this, ModesCatalog::kResetLabel, CircleButton::CB_ClickSound, NULL, 3);
 
     mGroupList = new ListWidget(ModesCatalog::kGroupListId, Sexy::FONT_DIALOG, this);
     mGroupScrollbar = new CircleScrollbar(ModesCatalog::kGroupListId, mGroupList);
@@ -388,18 +391,18 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mPendingColorsBanRandom = app->mColorsBanRandom;
     mPendingColorsBanRandomCount = app->mColorsBanRandomCount;
     if (mPendingColorsBanRandomCount < 1 || mPendingColorsBanRandomCount > 5)
-        mPendingColorsBanRandomCount = 1;
+        mPendingColorsBanRandomCount = ModeDefaults::kColorsBanRandomCount;
     for (int i = 0; i < PowerType_Max; i++)
         mPendingDisabledPowerUps[i] = app->mDisabledPowerUps[i];
     mPendingChainSpeedMultiplier = app->mChainSpeedMultiplier;
     mPendingMovingHoleSpeed = app->mMovingHoleSpeed;
     mPendingChainBonusThreshold = app->mChainBonusThreshold;
     if (mPendingChainBonusThreshold < 1 || mPendingChainBonusThreshold > 20)
-        mPendingChainBonusThreshold = 5;
+        mPendingChainBonusThreshold = ModeDefaults::kChainBonusThreshold;
     mPendingChainBonusDisabled = app->mChainBonusDisabled;
     mPendingColorShiftHz = app->mColorShiftHz;
     if (mPendingColorShiftHz < 1.0f || mPendingColorShiftHz > 10.0f)
-        mPendingColorShiftHz = 1.0f;
+        mPendingColorShiftHz = ModeDefaults::kColorShiftSec;
     for (int i = 0; i < MAX_BALL_COLORS; i++)
     {
         mPendingColorShiftMap[i] = app->mColorShiftMap[i];
@@ -408,41 +411,41 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mPendingColorShiftRandom = app->mColorShiftRandom;
     mPendingInvisibleDurationSec = app->mInvisibleDurationSec;
     if (mPendingInvisibleDurationSec < 0.5f || mPendingInvisibleDurationSec > 10.0f)
-        mPendingInvisibleDurationSec = 3.0f;
+        mPendingInvisibleDurationSec = ModeDefaults::kInvisibleDurationSec;
     mPendingInvisibleIntervalSec = app->mInvisibleIntervalSec;
     if (mPendingInvisibleIntervalSec < 0.5f || mPendingInvisibleIntervalSec > 10.0f)
-        mPendingInvisibleIntervalSec = 5.0f;
+        mPendingInvisibleIntervalSec = ModeDefaults::kInvisibleIntervalSec;
     mPendingInvisiblePercent = app->mInvisiblePercent;
     if (mPendingInvisiblePercent < 4 || mPendingInvisiblePercent > 100)
-        mPendingInvisiblePercent = 50;
+        mPendingInvisiblePercent = ModeDefaults::kInvisiblePercent;
     mPendingInvisiblePercent = (mPendingInvisiblePercent / 2) * 2;
     if (mPendingInvisiblePercent < 4)
         mPendingInvisiblePercent = 4;
     mPendingLevelSwapIntervalSec = app->mLevelSwapIntervalSec;
     if (mPendingLevelSwapIntervalSec < 1 || mPendingLevelSwapIntervalSec > 60)
-        mPendingLevelSwapIntervalSec = 5;
+        mPendingLevelSwapIntervalSec = ModeDefaults::kLevelSwapIntervalSec;
     mPendingKillerBallIntervalSec = app->mKillerBallIntervalSec;
     if (mPendingKillerBallIntervalSec < 2.0f || mPendingKillerBallIntervalSec > 15.0f)
-        mPendingKillerBallIntervalSec = 10.0f;
+        mPendingKillerBallIntervalSec = ModeDefaults::kKillerBallIntervalSec;
     mPendingKillerBallFlightSec = app->mKillerBallFlightSec;
     if (mPendingKillerBallFlightSec < 2.0f || mPendingKillerBallFlightSec > 10.0f)
-        mPendingKillerBallFlightSec = 10.0f;
+        mPendingKillerBallFlightSec = ModeDefaults::kKillerBallFlightSec;
     mPendingShootSpeedMultiplier = app->mShootSpeedMultiplier;
     if (mPendingShootSpeedMultiplier < 0.1f || mPendingShootSpeedMultiplier > 5.0f)
-        mPendingShootSpeedMultiplier = 1.0f;
+        mPendingShootSpeedMultiplier = ModeDefaults::kShootSpeedMultiplier;
     mPendingShootSpeedInstant = app->mShootSpeedInstant || app->mLightSpeedMode;
     mPendingMultiGameCount = app->mMultiGameCount;
     if (mPendingMultiGameCount < 1 || mPendingMultiGameCount > 4)
-        mPendingMultiGameCount = 2;
+        mPendingMultiGameCount = ModeDefaults::kMultiGameCount;
     mPendingLockedAimCount = app->mLockedAimCount;
     if (mPendingLockedAimCount < 1 || mPendingLockedAimCount > 6)
-        mPendingLockedAimCount = 4;
+        mPendingLockedAimCount = ModeDefaults::kLockedAimCount;
     mPendingMiniGamePercent = app->mMiniGamePercent;
     if (mPendingMiniGamePercent < 50 || mPendingMiniGamePercent > 100)
-        mPendingMiniGamePercent = 70;
+        mPendingMiniGamePercent = ModeDefaults::kMiniGamePercent;
     mPendingMultiFrogCount = app->mMultiFrogCount;
     if (mPendingMultiFrogCount < 1 || mPendingMultiFrogCount > 4)
-        mPendingMultiFrogCount = 2;
+        mPendingMultiFrogCount = ModeDefaults::kMultiFrogCount;
 
     for (int i = 0; i < ModesCatalog::kGroupCount; i++)
         mGroupList->AddLine(ModesCatalog::kGroups[i].name, false);
@@ -496,6 +499,8 @@ ModesDialog::~ModesDialog()
     mGroupScrollbar = NULL;
     delete mTooltip;
     mTooltip = NULL;
+    delete mResetButton;
+    mResetButton = NULL;
 }
 
 void ModesDialog::PrepareClose()
@@ -515,6 +520,8 @@ void ModesDialog::PrepareClose()
             wm->RemoveWidget(mModesScrollbar);
         if (mTooltip != NULL && mTooltip->mWidgetManager != NULL)
             wm->RemoveWidget(mTooltip);
+        if (mResetButton != NULL && mResetButton->mWidgetManager != NULL)
+            wm->RemoveWidget(mResetButton);
     }
 
     if (mModesPane != NULL)
@@ -561,6 +568,8 @@ void ModesDialog::PrepareClose()
     mGroupScrollbar = NULL;
     delete mTooltip;
     mTooltip = NULL;
+    delete mResetButton;
+    mResetButton = NULL;
 }
 
 // The framework hit-tests a container's children even outside the container,
@@ -706,6 +715,23 @@ void ModesDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 {
     CircleDialog::Resize(theX, theY, theWidth, theHeight);
 
+    // Bottom row: Apply | Reset to defaults | Cancel, in the space the
+    // framework gave to Apply and Cancel.
+    if (mResetButton != NULL && mYesButton != NULL && mNoButton != NULL)
+    {
+        int rowLeft = mYesButton->mX;
+        int rowRight = mNoButton->mX + mNoButton->mWidth;
+        int gap = mNoButton->mX - (mYesButton->mX + mYesButton->mWidth);
+        if (gap < 0)
+            gap = 0;
+        int btnW = (rowRight - rowLeft - gap * 2) / 3;
+        int btnH = mYesButton->mHeight;
+        int btnY = mYesButton->mY;
+        mYesButton->Resize(rowLeft, btnY, btnW, btnH);
+        mResetButton->Resize(rowLeft + btnW + gap, btnY, btnW, btnH);
+        mNoButton->Resize(rowRight - btnW, btnY, btnW, btnH);
+    }
+
     if (mGroupList == NULL || mModesPane == NULL)
         return;
 
@@ -762,6 +788,7 @@ void ModesDialog::AddedToManager(WidgetManager *theWidgetManager)
     theWidgetManager->AddWidget(mGroupScrollbar);
     theWidgetManager->AddWidget(mModesPane);
     theWidgetManager->AddWidget(mModesScrollbar);
+    theWidgetManager->AddWidget(mResetButton);
     theWidgetManager->AddWidget(mTooltip);
 }
 
@@ -779,6 +806,8 @@ void ModesDialog::RemovedFromManager(WidgetManager *theWidgetManager)
         theWidgetManager->RemoveWidget(mModesScrollbar);
     if (mTooltip != NULL && mTooltip->mWidgetManager != NULL)
         theWidgetManager->RemoveWidget(mTooltip);
+    if (mResetButton != NULL && mResetButton->mWidgetManager != NULL)
+        theWidgetManager->RemoveWidget(mResetButton);
 }
 
 bool ModesDialog::IsModeHitId(int theId) const
@@ -1025,6 +1054,12 @@ void ModesDialog::MouseWheel(int theDelta)
 
 void ModesDialog::ButtonDepress(int theId)
 {
+    if (theId == ModesCatalog::kResetButtonId)
+    {
+        ResetToDefaults();
+        return;
+    }
+
     if (IsModeHitId(theId))
     {
         ModesCatalog::ModeId modeId = ModeIdFromHitId(theId);
@@ -1048,6 +1083,48 @@ void ModesDialog::ButtonDepress(int theId)
     }
 
     Dialog::ButtonDepress(theId);
+}
+
+void ModesDialog::ResetToDefaults()
+{
+    for (int i = 0; i < ModesCatalog::Mode_Count; i++)
+    {
+        if (mModeSlots[i].mCheckbox != NULL)
+            mModeSlots[i].mCheckbox->SetChecked(false, false);
+    }
+
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        mPendingBannedColors[i] = ModeDefaults::kBannedColor;
+        mPendingColorShiftMap[i] = (i + 1) % MAX_BALL_COLORS;
+        mPendingColorShiftEnabled[i] = ModeDefaults::kColorShiftEnabled;
+    }
+    mPendingColorsBanRandom = ModeDefaults::kColorsBanRandom;
+    mPendingColorsBanRandomCount = ModeDefaults::kColorsBanRandomCount;
+    for (int i = 0; i < PowerType_Max; i++)
+        mPendingDisabledPowerUps[i] = ModeDefaults::kDisabledPowerUp;
+    mPendingChainSpeedMultiplier = ModeDefaults::kChainSpeedMultiplier;
+    mPendingMovingHoleSpeed = ModeDefaults::kMovingHoleSpeed;
+    mPendingChainBonusThreshold = ModeDefaults::kChainBonusThreshold;
+    mPendingChainBonusDisabled = ModeDefaults::kChainBonusDisabled;
+    mPendingColorShiftHz = ModeDefaults::kColorShiftSec;
+    mPendingColorShiftRandom = ModeDefaults::kColorShiftRandom;
+    mPendingInvisibleDurationSec = ModeDefaults::kInvisibleDurationSec;
+    mPendingInvisibleIntervalSec = ModeDefaults::kInvisibleIntervalSec;
+    mPendingInvisiblePercent = ModeDefaults::kInvisiblePercent;
+    mPendingKillerBallIntervalSec = ModeDefaults::kKillerBallIntervalSec;
+    mPendingKillerBallFlightSec = ModeDefaults::kKillerBallFlightSec;
+    mPendingShootSpeedMultiplier = ModeDefaults::kShootSpeedMultiplier;
+    mPendingShootSpeedInstant = ModeDefaults::kShootSpeedInstant;
+    mPendingMultiFrogCount = ModeDefaults::kMultiFrogCount;
+    mPendingMultiGameCount = ModeDefaults::kMultiGameCount;
+    mPendingLockedAimCount = ModeDefaults::kLockedAimCount;
+    mPendingMiniGamePercent = ModeDefaults::kMiniGamePercent;
+    mPendingLevelSwapIntervalSec = ModeDefaults::kLevelSwapIntervalSec;
+
+    if (mModesPane != NULL)
+        mModesPane->MarkDirty();
+    MarkDirty();
 }
 
 bool ModesDialog::IsColorsBanSelected() const

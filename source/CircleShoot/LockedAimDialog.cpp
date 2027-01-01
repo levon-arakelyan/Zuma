@@ -9,6 +9,7 @@
 
 #include "CircleCommon.h"
 #include "LockedAimDialog.h"
+#include "ModeDefaults.h"
 #include "Res.h"
 
 #include <math.h>
@@ -25,7 +26,7 @@ namespace LockedAimDialogGraphics
 
     const int kMinCount = 1;
     const int kMaxCount = 6;
-    const int kDefaultCount = 4;
+    const int kDefaultCount = ModeDefaults::kLockedAimCount;
     const float kSliderSpan = (float)(kMaxCount - kMinCount);
 
     const int kSliderTopOffset = 40;

@@ -155,6 +155,10 @@ namespace Sexy
     void SetupEditWidget(EditWidget *theWidget);
     MemoryImage *CutoutImageFromAlpha(MemoryImage *theBackgroundImage, MemoryImage *theAlpha, int x, int y);
     void FillCircle(Graphics *g, int x, int y, int theRadius);
+    // Color shift custom mapping must be one-to-one (colors that don't shift
+    // stay themselves), so two colors never turn into the same one. Returns
+    // false and resets to the default mapping when it is not.
+    bool NormalizeColorShiftMap(int theMap[MAX_BALL_COLORS], bool theEnabled[MAX_BALL_COLORS]);
     int BoardGetTickCount();
 };
 

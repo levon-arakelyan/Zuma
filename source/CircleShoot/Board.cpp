@@ -355,6 +355,16 @@ void Board::StartLevel()
     MultiStartLevelCopies();
 }
 
+bool Board::HasBannedMatchLoss()
+{
+    for (int i = 0; i < mNumCurves; i++)
+    {
+        if (mCurveMgr[i]->HasBannedMatchLoss())
+            return true;
+    }
+    return false;
+}
+
 void Board::SetLosing()
 {
     mApp->mDoPlayCount = true;
@@ -509,6 +519,13 @@ void Board::CheckEndConditions()
     if (mKillerHitFrog)
     {
         mKillerHitFrog = false;
+        SetLosing();
+        return;
+    }
+
+    // Colors ban: a banned match loses at once, even with shots still in flight.
+    if (HasBannedMatchLoss())
+    {
         SetLosing();
         return;
     }
@@ -1210,6 +1227,21 @@ bool Board::BeginLevelSwap()
         mLevelDesc->mCurveDesc[i].mDrawTunnels = aGfx.mCurveDesc[i].mDrawTunnels;
         mLevelDesc->mCurveDesc[i].mCurveColor = aGfx.mCurveDesc[i].mCurveColor;
     }
+    // Moving hole: remember how far each hole has crawled before the new
+    // paths load (SetupLevel puts the hole back at the path end).
+    float aHoleFraction[MAX_CURVES];
+    bool aHoleCaught[MAX_CURVES];
+    for (int i = 0; i < MAX_CURVES; i++)
+    {
+        aHoleFraction[i] = 1.0f;
+        aHoleCaught[i] = false;
+    }
+    for (int i = 0; i < mNumCurves && i < MAX_CURVES; i++)
+    {
+        aHoleFraction[i] = mCurveMgr[i]->GetMovingHoleFraction();
+        aHoleCaught[i] = mCurveMgr[i]->HasHoleCaughtLeadBall();
+    }
+
     mLevelDesc->mGunX = aGfx.mGunX;
     mLevelDesc->mGunY = aGfx.mGunY;
     mLevelDesc->mBGColor = aGfx.mBGColor;
@@ -1224,7 +1256,12 @@ bool Board::BeginLevelSwap()
     for (int i = 0; i < mNumCurves; i++)
     {
         mCurveMgr[i]->SetupLevel(mLevelDesc, mSpriteMgr, i, MirrorType_None);
+        mCurveMgr[i]->SetMovingHoleFraction(aHoleFraction[i]);
         mCurveMgr[i]->ShiftChainToLoadedPath();
+        // A hole that had already reached the lead ball stays on it, so a
+        // swap cannot rescue a chain that was about to fall in.
+        if (aHoleCaught[i])
+            mCurveMgr[i]->SetHoleOnLeadBall();
     }
 
     PaintCurvesOntoBackground();
@@ -1563,7 +1600,7 @@ bool Board::MultiLoadedInDanger()
 // Same tests as CheckEndConditions, without acting: remember the copy.
 void Board::MultiCheckBackgroundEnd()
 {
-    if (mKillerHitFrog)
+    if (mKillerHitFrog || HasBannedMatchLoss())
     {
         mMultiEndRequest = mMultiLoaded;
         return;

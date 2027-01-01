@@ -282,6 +282,7 @@ namespace Sexy
 		void PlayBallClick(int theSound);
 		void StartLevel();
 		void SetLosing();
+		bool HasBannedMatchLoss();
 		void DoLevelUp(bool playSounds = true, bool isCheat = false);
 		void CheckEndConditions();
 		void SyncPracticeMode();

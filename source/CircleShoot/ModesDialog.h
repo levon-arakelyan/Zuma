@@ -18,6 +18,7 @@ namespace Sexy
     class ListWidget;
     class ScrollbarWidget;
     class ModesDialog;
+    class CircleButton;
 
     ///////////////////////////////////////////////////////////////////////////////
     // Editable catalog enums (add groups/modes here; details live in ModesDialog.cpp)
@@ -220,6 +221,9 @@ namespace Sexy
         void SetMiniGameSelected(bool selected);
 
         void PrepareClose();
+        // Switch every mode off and put all settings back to ModeDefaults.
+        // Takes effect when Apply is pressed.
+        void ResetToDefaults();
 
         // Named aliases kept for CircleShootApp / Finish* helpers
         Checkbox *mColorsBanCheckbox;
@@ -253,6 +257,7 @@ namespace Sexy
         ModesPane *mModesPane;
         ScrollbarWidget *mModesScrollbar;
         ModeHelpTooltip *mTooltip;
+        CircleButton *mResetButton;
 
         bool mPendingBannedColors[MAX_BALL_COLORS];
         bool mPendingDisabledPowerUps[PowerType_Max];

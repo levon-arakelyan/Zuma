@@ -96,7 +96,11 @@ ColorShiftDialog::ColorShiftDialog(float initialSec,
             dest = (i + 1) % MAX_BALL_COLORS;
         mMap[i] = dest;
         mEnabled[i] = (initialEnabled != NULL) ? initialEnabled[i] : true;
+    }
+    NormalizeColorShiftMap(mMap, mEnabled);
 
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
         mColorCheckboxes[i] = MakeCheckbox(ColorShiftDialogGraphics::kColorCheckboxIdBase + i, this);
         mColorCheckboxes[i]->mChecked = mEnabled[i];
     }
@@ -254,14 +258,13 @@ void ColorShiftDialog::CheckboxChecked(int theId, bool checked)
 
     if (checked)
     {
-        mEnabled[src] = true;
+        // Stays off until a target is picked (Cancel leaves it off).
         mPendingTargetSrc = src;
         GetCircleShootApp()->DoColorShiftTargetDialog(src, mMap[src]);
     }
     else
     {
-        mEnabled[src] = false;
-        MarkDirty();
+        SetTarget(src, src);
     }
 }
 
@@ -272,23 +275,53 @@ void ColorShiftDialog::OnTargetPicked(int theSrcColor, int theDestColor, bool ap
 
     mPendingTargetSrc = -1;
 
-    if (apply)
-    {
-        if (theDestColor >= 0 && theDestColor < MAX_BALL_COLORS && theDestColor != theSrcColor)
-            mMap[theSrcColor] = theDestColor;
-        mEnabled[theSrcColor] = true;
-        if (mColorCheckboxes[theSrcColor] != NULL)
-            mColorCheckboxes[theSrcColor]->SetChecked(true, false);
-    }
+    if (apply && theDestColor >= 0 && theDestColor < MAX_BALL_COLORS && theDestColor != theSrcColor)
+        SetTarget(theSrcColor, theDestColor);
     else
+        SyncColorCheckboxes(); // Cancel: the color keeps its previous state
+}
+
+void ColorShiftDialog::SetTarget(int theSrc, int theDest)
+{
+    if (theSrc < 0 || theSrc >= MAX_BALL_COLORS || theDest < 0 || theDest >= MAX_BALL_COLORS)
+        return;
+
+    // Work on the full mapping, where a color that doesn't shift maps to itself.
+    int aPerm[MAX_BALL_COLORS];
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+        aPerm[i] = mEnabled[i] ? mMap[i] : i;
+
+    int aOther = -1;
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
     {
-        // Cancel: leave disabled if user was enabling for the first time this session
-        // without a prior applied destination pick — always uncheck on cancel of the open.
-        mEnabled[theSrcColor] = false;
-        if (mColorCheckboxes[theSrcColor] != NULL)
-            mColorCheckboxes[theSrcColor]->SetChecked(false, false);
+        if (aPerm[i] == theDest)
+            aOther = i;
+    }
+    if (aOther < 0 || aOther == theSrc)
+    {
+        SyncColorCheckboxes();
+        return;
     }
 
+    aPerm[aOther] = aPerm[theSrc];
+    aPerm[theSrc] = theDest;
+
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        mEnabled[i] = aPerm[i] != i;
+        if (mEnabled[i])
+            mMap[i] = aPerm[i];
+    }
+    SyncColorCheckboxes();
+}
+
+void ColorShiftDialog::SyncColorCheckboxes()
+{
+    for (int i = 0; i < MAX_BALL_COLORS; i++)
+    {
+        if (mColorCheckboxes[i] != NULL)
+            mColorCheckboxes[i]->SetChecked(mEnabled[i], false);
+    }
     MarkDirty();
 }
 

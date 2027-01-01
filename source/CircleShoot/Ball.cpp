@@ -6,6 +6,7 @@
 #include <SexyAppFramework/SexyMatrix.h>
 #include <SexyAppFramework/Image.h>
 #include <SexyAppFramework/Font.h>
+#include <SexyAppFramework/ImageFont.h>
 
 #include "Ball.h"
 #include "BlendedImage.h"
@@ -430,6 +431,28 @@ static bool HasScaledBalls()
     return Sexy::GetDefaultBallRadius() != Sexy::kNormalBallRadius;
 }
 
+// Mini-Game + Base Minimum: the power-up letter font, shrunk with the balls.
+// FONT_DIALOG is an ImageFont (set up in CircleShootApp::Init).
+static Font *GetBallLetterFont()
+{
+    static ImageFont *sScaledFont = NULL;
+    static float sScaledFontScale = 0.0f;
+
+    if (!HasScaledBalls() || Sexy::FONT_DIALOG == NULL)
+        return Sexy::FONT_DIALOG;
+
+    if (sScaledFont == NULL)
+        sScaledFont = reinterpret_cast<ImageFont *>(Sexy::FONT_DIALOG->Duplicate());
+
+    float aScale = Sexy::GetBallScale();
+    if (aScale != sScaledFontScale)
+    {
+        sScaledFont->SetScale(aScale);
+        sScaledFontScale = aScale;
+    }
+    return sScaledFont;
+}
+
 void Ball::DrawShadow(Graphics *g)
 {
     if (GetInvisibleDrawAlpha() < 128)
@@ -538,14 +561,17 @@ void Ball::Draw(Graphics *g)
         default:
             break;
         }
-        if (powerLetter != 0 && Sexy::FONT_DIALOG != NULL)
+        Font *aLetterFont = GetBallLetterFont();
+        if (powerLetter != 0 && aLetterFont != NULL)
         {
             std::string aLabel(1, powerLetter);
             int cx = (int)(mx + 0.5f);
             int cy = (int)(my + 0.5f);
-            int tw = Sexy::FONT_DIALOG->StringWidth(aLabel);
-            int baseline = cy + Sexy::FONT_DIALOG->GetAscent() / 2 - 1;
-            g->SetFont(Sexy::FONT_DIALOG);
+            int tw = aLetterFont->StringWidth(aLabel);
+            // The scaled font's width shrinks but its ascent does not.
+            int anAscent = (int)(Sexy::FONT_DIALOG->GetAscent() * Sexy::GetBallScale() + 0.5f);
+            int baseline = cy + anAscent / 2 - 1;
+            g->SetFont(aLetterFont);
             // Contrast against ball fill color.
             uint c = Sexy::gBallColors[mType];
             int lum = ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);

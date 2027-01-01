@@ -9,6 +9,7 @@
 
 #include "CircleCommon.h"
 #include "MiniGameDialog.h"
+#include "ModeDefaults.h"
 #include "Res.h"
 
 #include <math.h>
@@ -25,7 +26,7 @@ namespace MiniGameDialogGraphics
 
     const int kMinPercent = 50;
     const int kMaxPercent = 100;
-    const int kDefaultPercent = 70;
+    const int kDefaultPercent = ModeDefaults::kMiniGamePercent;
     const int kPercentStep = 10;
     const float kSliderSpan = (float)(kMaxPercent - kMinPercent);
 

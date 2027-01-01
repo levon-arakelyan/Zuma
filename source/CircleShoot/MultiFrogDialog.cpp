@@ -9,6 +9,7 @@
 
 #include "CircleCommon.h"
 #include "MultiFrogDialog.h"
+#include "ModeDefaults.h"
 #include "Res.h"
 
 #include <math.h>
@@ -25,7 +26,7 @@ namespace MultiFrogDialogGraphics
 
     const int kMinCount = 1;
     const int kMaxCount = 4;
-    const int kDefaultCount = 2;
+    const int kDefaultCount = ModeDefaults::kMultiFrogCount;
     const float kSliderSpan = (float)(kMaxCount - kMinCount);
 
     const int kSliderTopOffset = 40;

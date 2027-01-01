@@ -92,6 +92,7 @@ CurveMgr::CurveMgr(Board *theBoard)
     mEffectiveEndPointF = 0.0f;
     mHoleRotationOffset = 0.0f;
     mHoleCaughtLead = false;
+    mBannedMatchLoss = false;
 }
 
 CurveMgr::~CurveMgr()
@@ -110,6 +111,7 @@ void CurveMgr::SetLosing()
     }
 
     mBulletList.clear();
+    mBannedMatchLoss = false;
 
     for (BallList::iterator anItr = mBallList.begin(); anItr != mBallList.end(); anItr++)
     {
@@ -214,13 +216,64 @@ void CurveMgr::ShiftChainToLoadedPath()
             maxWP = wp;
     }
 
+    // With Moving hole the chain must stay behind the (moved) hole, not just
+    // the path end; otherwise the swap itself would drop it in the hole.
     int end = mWayPointMgr->GetEndPoint();
+    if (mApp->mMovingHoleMode && mEffectiveEndPointF < (float)end)
+        end = (int)mEffectiveEndPointF;
     float scale = 1.0f;
     if (end > 2 && maxWP > (float)(end - 2))
         scale = (float)(end - 2) / maxWP;
 
     for (BallList::iterator anItr = chain.begin(); anItr != chain.end(); ++anItr)
         mWayPointMgr->SetWayPoint(*anItr, (*anItr)->GetWayPoint() * scale);
+}
+
+float CurveMgr::GetMovingHoleFraction() const
+{
+    int realEnd = mWayPointMgr->GetEndPoint();
+    if (!mApp->mMovingHoleMode || realEnd <= 0)
+        return 1.0f;
+
+    float aFraction = mEffectiveEndPointF / (float)realEnd;
+    if (aFraction < 0.0f)
+        aFraction = 0.0f;
+    if (aFraction > 1.0f)
+        aFraction = 1.0f;
+    return aFraction;
+}
+
+void CurveMgr::SetMovingHoleFraction(float theFraction)
+{
+    int realEnd = mWayPointMgr->GetEndPoint();
+    if (!mApp->mMovingHoleMode || realEnd <= 0)
+        return;
+
+    if (theFraction < 0.0f)
+        theFraction = 0.0f;
+    if (theFraction > 1.0f)
+        theFraction = 1.0f;
+
+    mEffectiveEndPointF = theFraction * (float)realEnd;
+    mEffectiveEndPoint = (int)(mEffectiveEndPointF + 0.5f);
+    RecalcDangerPoint();
+    UpdateHoleAtEffectiveEnd();
+}
+
+void CurveMgr::SetHoleOnLeadBall()
+{
+    if (!mApp->mMovingHoleMode || mBallList.empty())
+        return;
+
+    float leadWP = mBallList.back()->GetWayPoint();
+    mHoleCaughtLead = true;
+    mEffectiveEndPointF = leadWP;
+    mEffectiveEndPoint = (int)leadWP;
+    if (mEffectiveEndPoint < 0)
+        mEffectiveEndPoint = 0;
+    RecalcDangerPoint();
+    UpdateHoleAtEffectiveEnd();
+    mInDanger = true;
 }
 
 void CurveMgr::SetupLevelDesc(LevelDesc *theDesc)
@@ -588,6 +641,7 @@ void CurveMgr::StartLevel()
     mEffectiveEndPoint = mWayPointMgr->GetEndPoint();
     mEffectiveEndPointF = (float)mEffectiveEndPoint;
     mHoleCaughtLead = false;
+    mBannedMatchLoss = false;
     RecalcDangerPoint();
     UpdateHoleAtEffectiveEnd();
 
@@ -913,6 +967,9 @@ bool CurveMgr::HasPendingBallOfType(int theType, int theMaxNumBalls)
 
 bool CurveMgr::IsLosing()
 {
+    if (mBannedMatchLoss)
+        return true;
+
     if (mHaveSets ||
         mBallList.empty() ||
         mBackwardCount > 0)
@@ -953,6 +1010,9 @@ bool CurveMgr::IsLosing()
 
 bool CurveMgr::IsWinning()
 {
+    if (mBannedMatchLoss)
+        return false;
+
     bool is_empty = mBallList.empty() && mPendingBalls.empty();
 
     return is_empty;
@@ -2477,10 +2537,12 @@ void CurveMgr::AdvanceMergingBullet(BulletList::iterator &theBulletItr)
         bool didClear = CheckSet(aNewBall);
         bool matchOfThreeOrMore = didClear;
 
-        // Colors ban only applies to normal 3+ matches.
+        // Colors ban only applies to normal 3+ matches. Losing here would
+        // delete the bullets this update is still walking, so only flag it;
+        // Board::CheckEndConditions (or Multi game's background check) loses.
         if (matchOfThreeOrMore && mApp->IsColorBanned(aNewBall->GetType()))
         {
-            mBoard->SetLosing();
+            mBannedMatchLoss = true;
             return;
         }
 

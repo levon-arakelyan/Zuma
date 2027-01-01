@@ -87,6 +87,9 @@ namespace Sexy
 		bool mHadPowerUp;
 		bool mStopAddingBalls;
 		bool mInDanger;
+		// Colors ban: a banned-color match was made. Acted on by the board's
+		// end-of-update loss check, never mid-update.
+		bool mBannedMatchLoss;
 		unsigned int mLastPathShowTick;
 
 		void DeleteBullet(Bullet *theBullet);
@@ -146,6 +149,7 @@ namespace Sexy
 		bool CanRestart();
 		bool CanFire();
 		bool IsInDanger() { return mInDanger; }
+		bool HasBannedMatchLoss() const { return mBannedMatchLoss; }
 		bool HasHoleCaughtLeadBall() const;
 
 		Ball *CheckBallIntersection(const SexyVector3 &p1, const SexyVector3 &v1, float &t);
@@ -161,6 +165,11 @@ namespace Sexy
 
 		// Keep balls, gaps, and power-ups. Move them onto the path just loaded.
 		void ShiftChainToLoadedPath();
+		// Moving hole: how far along the path the hole is (0 = start, 1 = end),
+		// so Level swap can put it at the same place on the new path.
+		float GetMovingHoleFraction() const;
+		void SetMovingHoleFraction(float theFraction);
+		void SetHoleOnLeadBall();
 		// Re-space a chain saved with another ball radius to the current one.
 		void RespaceChain(int theOldRadius);
 

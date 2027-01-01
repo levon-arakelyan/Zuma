@@ -196,6 +196,8 @@ namespace Sexy
         void FinishGetReadyDialog();
         void FinishOptionsDialog(bool confirm);
         void FinishModesDialog(bool apply);
+        void SaveModesToRegistry();
+        void LoadModesFromRegistry();
         void FinishColorsBanDialog(bool apply);
         void FinishUnpoweredDialog(bool apply);
         void FinishSonicDialog(bool apply);
