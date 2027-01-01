@@ -33,6 +33,7 @@
 #include "MultiFrogDialog.h"
 #include "MultiGameDialog.h"
 #include "LockedAimDialog.h"
+#include "MiniGameDialog.h"
 #include "LevelSwapDialog.h"
 #include "ConfirmContinueDialog.h"
 #include "StatsDialog.h"
@@ -144,6 +145,8 @@ CircleShootApp::CircleShootApp()
     mLevelSwapIntervalSec = 5;
     mLockedAimMode = false;
     mLockedAimCount = 4;
+    mMiniGameMode = false;
+    mMiniGamePercent = 70;
 }
 
 CircleShootApp::~CircleShootApp()
@@ -1219,6 +1222,19 @@ void CircleShootApp::DoLockedAimDialog()
     AddDialog(DialogType_LockedAim, dialog);
 }
 
+void CircleShootApp::DoMiniGameDialog()
+{
+    if (GetDialog(DialogType_MiniGame) != NULL)
+        return;
+
+    ModesDialog *modes = (ModesDialog *)GetDialog(DialogType_Modes);
+    int percent = (modes != NULL) ? modes->GetMiniGamePercent() : mMiniGamePercent;
+
+    Dialog *dialog = new MiniGameDialog(percent);
+    SetupDialog(dialog, 400);
+    AddDialog(DialogType_MiniGame, dialog);
+}
+
 void CircleShootApp::PlaySample(int theSoundNum)
 {
     if (mMuteGameSfx)
@@ -1394,6 +1410,8 @@ void CircleShootApp::FinishModesDialog(bool apply)
     bool multiGame = false;
     bool lockedAim = false;
     int lockedAimCount = 4;
+    bool miniGame = false;
+    int miniGamePercent = 70;
     int levelSwapIntervalSec = 5;
     bool bannedColors[MAX_BALL_COLORS];
     bool disabledPowerUps[PowerType_Max];
@@ -1452,6 +1470,8 @@ void CircleShootApp::FinishModesDialog(bool apply)
         multiGameCount = dialog->GetMultiGameCount();
         lockedAim = dialog->IsLockedAimSelected();
         lockedAimCount = dialog->GetLockedAimCount();
+        miniGame = dialog->IsMiniGameSelected();
+        miniGamePercent = dialog->GetMiniGamePercent();
         levelSwapIntervalSec = dialog->GetLevelSwapIntervalSec();
         chainSpeed = dialog->GetChainSpeedMultiplier();
         movingHoleSpeed = dialog->GetMovingHoleSpeed();
@@ -1487,6 +1507,7 @@ void CircleShootApp::FinishModesDialog(bool apply)
     KillDialog(DialogType_LevelSwap);
     KillDialog(DialogType_MultiGame);
     KillDialog(DialogType_LockedAim);
+    KillDialog(DialogType_MiniGame);
     KillDialog(DialogType_ModeHelp);
     KillDialog(DialogType_Modes);
 
@@ -1556,6 +1577,13 @@ void CircleShootApp::FinishModesDialog(bool apply)
             mLockedAimCount = 1;
         if (mLockedAimCount > 6)
             mLockedAimCount = 6;
+        mMiniGameMode = miniGame;
+        mMiniGamePercent = miniGamePercent;
+        if (mMiniGamePercent < 50)
+            mMiniGamePercent = 50;
+        if (mMiniGamePercent > 100)
+            mMiniGamePercent = 100;
+        gBallRadius = mMiniGameMode ? (kNormalBallRadius * mMiniGamePercent + 50) / 100 : kNormalBallRadius;
         mMultiGameMode = multiGame;
         mMultiGameCount = multiGameCount;
         if (mMultiGameCount < 1)
@@ -1820,6 +1848,22 @@ void CircleShootApp::FinishLockedAimDialog(bool apply)
     KillDialog(DialogType_LockedAim);
 }
 
+void CircleShootApp::FinishMiniGameDialog(bool apply)
+{
+    MiniGameDialog *miniDialog = (MiniGameDialog *)GetDialog(DialogType_MiniGame);
+    ModesDialog *modesDialog = (ModesDialog *)GetDialog(DialogType_Modes);
+    if (miniDialog == NULL)
+        return;
+
+    if (apply && modesDialog != NULL)
+    {
+        modesDialog->SetMiniGamePercent(miniDialog->GetSizePercent());
+        modesDialog->SetMiniGameSelected(true);
+    }
+
+    KillDialog(DialogType_MiniGame);
+}
+
 void CircleShootApp::FinishLevelSwapDialog(bool apply)
 {
     LevelSwapDialog *swapDialog = (LevelSwapDialog *)GetDialog(DialogType_LevelSwap);
@@ -2036,6 +2080,9 @@ bool CircleShootApp::CheckYesNoButton(int theButton)
         case 2039:
             FinishLockedAimDialog(true);
             return true;
+        case 2040:
+            FinishMiniGameDialog(true);
+            return true;
         default:
             KillDialog(theButton - 2000);
             return true;
@@ -2124,6 +2171,9 @@ bool CircleShootApp::CheckYesNoButton(int theButton)
             return true;
         case 3039:
             FinishLockedAimDialog(false);
+            return true;
+        case 3040:
+            FinishMiniGameDialog(false);
             return true;
         case 3037:
             FinishLevelSwapDialog(false);

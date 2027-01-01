@@ -3,6 +3,7 @@
 #include <SexyAppFramework/Graphics.h>
 #include <SexyAppFramework/SexyAppBase.h>
 #include <SexyAppFramework/SexyVector.h>
+#include <SexyAppFramework/SexyMatrix.h>
 #include <SexyAppFramework/Image.h>
 #include <SexyAppFramework/Font.h>
 
@@ -382,7 +383,7 @@ void Ball::StartClearCount(bool inTunnel)
         {
             Particle &ptcl = mParticles[i];
             float angle = (float)(Sexy::AppRand() % 360) * SEXY_PI / 180.0f;
-            float speed = (float)(Sexy::AppRand() % 500) / 500.0f;
+            float speed = (float)(Sexy::AppRand() % 500) / 500.0f * Sexy::GetBallScale();
             ptcl.vx = sinf(angle) * speed;
             ptcl.vy = cosf(angle) * speed;
 
@@ -404,6 +405,31 @@ int Ball::GetRadius()
     return Sexy::GetDefaultBallRadius();
 }
 
+// Mini-Game: draw a ball sprite shrunk to the current ball size, centered at
+// (theX, theY). Works with and without 3D acceleration.
+static void DrawScaledSprite(Graphics *g, Image *theImage, float theX, float theY, float theRot, const Rect &theSrcRect)
+{
+    float aScale = Sexy::GetBallScale();
+    Transform aTransform;
+    aTransform.RotateRad(theRot);
+    aTransform.Scale(aScale, aScale);
+
+    bool aWasLinear = g->GetLinearBlend();
+    g->SetLinearBlend(true);
+    g->DrawImageTransformF(theImage, aTransform, theSrcRect, theX, theY);
+    g->SetLinearBlend(aWasLinear);
+}
+
+static void DrawScaledSprite(Graphics *g, Image *theImage, float theX, float theY, float theRot)
+{
+    DrawScaledSprite(g, theImage, theX, theY, theRot, Rect(0, 0, theImage->mWidth, theImage->mHeight));
+}
+
+static bool HasScaledBalls()
+{
+    return Sexy::GetDefaultBallRadius() != Sexy::kNormalBallRadius;
+}
+
 void Ball::DrawShadow(Graphics *g)
 {
     if (GetInvisibleDrawAlpha() < 128)
@@ -412,7 +438,12 @@ void Ball::DrawShadow(Graphics *g)
     if (!gSexyAppBase->Is3DAccelerated())
         return;
 
-    if (mClearCount == 0)
+    if (mClearCount == 0 && HasScaledBalls())
+    {
+        float aScale = Sexy::GetBallScale();
+        DrawScaledSprite(g, Sexy::IMAGE_BALL_SHADOW, mx - 3.0f * aScale, my + 5.0f * aScale, 0.0f);
+    }
+    else if (mClearCount == 0)
     {
         g->DrawImageF(Sexy::IMAGE_BALL_SHADOW,
                       (mx - Sexy::IMAGE_BALL_SHADOW->mWidth / 2) - 3.0f,
@@ -698,7 +729,11 @@ void Ball::DrawBomb(Graphics *g)
     int width = mx - image->GetWidth() / 2;
     int height = my - image->GetHeight() / 2;
 
-    if (mRotateBombDraw)
+    if (HasScaledBalls())
+    {
+        DrawScaledSprite(g, image, mx, my, mRotateBombDraw ? mRotation : 0.0f);
+    }
+    else if (mRotateBombDraw)
     {
         if (gSexyAppBase->Is3DAccelerated())
             g->DrawImageRotatedF(image, (float)width, (float)height, mRotation);
@@ -738,7 +773,16 @@ void Ball::DrawBomb(Graphics *g)
     g->SetColorizeImages(true);
     g->SetColor(Color(alpha, alpha, alpha));
 
-    if (mRotateBombDraw)
+    if (HasScaledBalls())
+    {
+        // The light sits 7,9 px from the bomb image's corner.
+        Image *lightImage = Sexy::GetImageById((ResourceId)((int)Sexy::IMAGE_BLUE_LIGHT_ID + mType));
+        float aScale = Sexy::GetBallScale();
+        float aLightX = mx + (7.0f + (lightImage->mWidth - image->mWidth) / 2.0f) * aScale;
+        float aLightY = my + (9.0f + (lightImage->mHeight - image->mHeight) / 2.0f) * aScale;
+        DrawScaledSprite(g, lightImage, aLightX, aLightY, mRotateBombDraw ? mRotation : 0.0f);
+    }
+    else if (mRotateBombDraw)
     {
         Image *lightImage = Sexy::GetImageById((ResourceId)((int)Sexy::IMAGE_BLUE_LIGHT_ID + mType));
         if (gSexyAppBase->Is3DAccelerated())
@@ -768,7 +812,11 @@ void Ball::DrawStandardPower(Graphics *g, int theBallImageId, int theBlinkImageI
     float ballX = mx - (ballImage->mWidth / 2);
     float ballY = my - (ballImage->mHeight / 2);
 
-    if (gSexyAppBase->Is3DAccelerated())
+    if (HasScaledBalls())
+    {
+        DrawScaledSprite(g, ballImage, mx, my, mRotation + SEXY_PI / 2);
+    }
+    else if (gSexyAppBase->Is3DAccelerated())
     {
         g->DrawImageRotatedF(ballImage, ballX, ballY, mRotation + SEXY_PI / 2);
     }
@@ -803,7 +851,11 @@ void Ball::DrawStandardPower(Graphics *g, int theBallImageId, int theBlinkImageI
     g->SetColorizeImages(true);
     g->SetColor(ballColor);
 
-    if (gSexyAppBase->Is3DAccelerated())
+    if (HasScaledBalls())
+    {
+        DrawScaledSprite(g, blinkImage, mx, my, mRotation + SEXY_PI / 2);
+    }
+    else if (gSexyAppBase->Is3DAccelerated())
     {
         g->DrawImageRotatedF(blinkImage, ballX, ballY, mRotation + SEXY_PI / 2);
     }
@@ -847,7 +899,16 @@ void Ball::DrawExplosion(Graphics *g)
 
     g->SetColor(Color(gBrightBallColors[mType]));
 
-    if (gSexyAppBase->Is3DAccelerated())
+    if (HasScaledBalls())
+    {
+        int aCel = mClearCount / 3;
+        if (aCel < Sexy::IMAGE_GRAY_EXPLOSION->mNumRows)
+        {
+            Rect aRect(0, aCel * aCelHeight, Sexy::IMAGE_GRAY_EXPLOSION->mWidth, aCelHeight);
+            DrawScaledSprite(g, Sexy::IMAGE_GRAY_EXPLOSION, mx, my, (mStartFrame * SEXY_PI) / 25.0f, aRect);
+        }
+    }
+    else if (gSexyAppBase->Is3DAccelerated())
     {
         int aCel = mClearCount / 3;
         if (aCel < Sexy::IMAGE_GRAY_EXPLOSION->mNumRows)
@@ -980,7 +1041,17 @@ void Ball::DrawBallType(Graphics *g, int theType, int theAlpha)
         g->SetColor(Color(255, 255, 255, theAlpha));
     }
 
-    if (gSexyAppBase->Is3DAccelerated())
+    if (HasScaledBalls())
+    {
+        // A smaller ball rolls through its frames faster over the same distance.
+        int aCelHeight = image->mHeight / image->mNumRows;
+        int aFrame = (mStartFrame + (int)(mWayPoint / Sexy::GetBallScale())) % image->mNumRows;
+        if (aFrame < 0)
+            aFrame += image->mNumRows;
+        Rect aRect(0, aFrame * aCelHeight, image->mWidth, aCelHeight);
+        DrawScaledSprite(g, image, mx, my, mRotation, aRect);
+    }
+    else if (gSexyAppBase->Is3DAccelerated())
     {
         int aCelHeight = image->mHeight / image->mNumRows;
         int aFrame = (mStartFrame + (int)mWayPoint) % image->mNumRows;

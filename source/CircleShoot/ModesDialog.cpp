@@ -92,6 +92,8 @@ namespace ModesCatalog
         "Losing in any copy costs a life and restarts them all; finishing the level in any copy completes it. Can't be combined with Level swap or Multi-frog.";
     const char *const kLockedAimDescription =
         "The mouse no longer turns the frog: it can only face 1 to 6 evenly spaced positions, starting straight up. Press Q to turn left and E to turn right. With Missile strike, Q and E also choose where the strike goes.";
+    const char *const kMiniGameDescription =
+        "Play with smaller balls. Choose their size, from 50% to 100% of normal. Smaller balls are harder to hit, but more of them fit on the path.";
     const char *const kLevelSwapDescription =
         "Every few seconds the screen fades to black, then the board changes to a random level as it fades back in. Your chain, gaps, power-ups, score, and level number stay. The path, background, and frog change, and a coin on screen moves to the nearest spot it could appear on the new level. Play continues through the fade. Clearing the level still advances to the next one as usual.";
 
@@ -146,6 +148,7 @@ namespace ModesCatalog
         {Mode_LevelSwap, Group_Challenges, "Level swap", kLevelSwapDescription, true},
         {Mode_MultiGame, Group_Challenges, "Multi game", kMultiGameDescription, true},
         {Mode_LockedAim, Group_Challenges, "Locked Aim", kLockedAimDescription, true},
+        {Mode_MiniGame, Group_Challenges, "Mini-Game", kMiniGameDescription, true},
         {Mode_MissileStrike, Group_EasyPeasy, "Missile strike", kMissileStrikeDescription, false},
     };
     static const int kModeCount = sizeof(kModes) / sizeof(kModes[0]);
@@ -330,6 +333,7 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mMissileStrikeCheckbox = mModeSlots[ModesCatalog::Mode_MissileStrike].mCheckbox;
     mMultiGameCheckbox = mModeSlots[ModesCatalog::Mode_MultiGame].mCheckbox;
     mLockedAimCheckbox = mModeSlots[ModesCatalog::Mode_LockedAim].mCheckbox;
+    mMiniGameCheckbox = mModeSlots[ModesCatalog::Mode_MiniGame].mCheckbox;
 
     CircleShootApp *app = GetCircleShootApp();
     if (mColorsBanCheckbox != NULL)
@@ -376,6 +380,8 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
         mMultiGameCheckbox->mChecked = app->mMultiGameMode;
     if (mLockedAimCheckbox != NULL)
         mLockedAimCheckbox->mChecked = app->mLockedAimMode;
+    if (mMiniGameCheckbox != NULL)
+        mMiniGameCheckbox->mChecked = app->mMiniGameMode;
 
     for (int i = 0; i < MAX_BALL_COLORS; i++)
         mPendingBannedColors[i] = app->mBannedColors[i];
@@ -431,6 +437,9 @@ ModesDialog::ModesDialog() : CircleDialog(Sexy::IMAGE_DIALOG_BACK, Sexy::IMAGE_D
     mPendingLockedAimCount = app->mLockedAimCount;
     if (mPendingLockedAimCount < 1 || mPendingLockedAimCount > 6)
         mPendingLockedAimCount = 4;
+    mPendingMiniGamePercent = app->mMiniGamePercent;
+    if (mPendingMiniGamePercent < 50 || mPendingMiniGamePercent > 100)
+        mPendingMiniGamePercent = 70;
     mPendingMultiFrogCount = app->mMultiFrogCount;
     if (mPendingMultiFrogCount < 1 || mPendingMultiFrogCount > 4)
         mPendingMultiFrogCount = 2;
@@ -475,6 +484,7 @@ ModesDialog::~ModesDialog()
     mMissileStrikeCheckbox = NULL;
     mMultiGameCheckbox = NULL;
     mLockedAimCheckbox = NULL;
+    mMiniGameCheckbox = NULL;
 
     delete mModesPane;
     mModesPane = NULL;
@@ -539,6 +549,7 @@ void ModesDialog::PrepareClose()
     mMissileStrikeCheckbox = NULL;
     mMultiGameCheckbox = NULL;
     mLockedAimCheckbox = NULL;
+    mMiniGameCheckbox = NULL;
 
     delete mModesPane;
     mModesPane = NULL;
@@ -918,6 +929,8 @@ void ModesDialog::OpenModePicker(ModesCatalog::ModeId theId)
         app->DoMultiGameDialog();
     else if (def->id == ModesCatalog::Mode_LockedAim)
         app->DoLockedAimDialog();
+    else if (def->id == ModesCatalog::Mode_MiniGame)
+        app->DoMiniGameDialog();
 }
 
 void ModesDialog::ButtonMouseEnter(int theId)
@@ -1188,6 +1201,32 @@ void ModesDialog::SetLockedAimSelected(bool selected)
 {
     if (mLockedAimCheckbox != NULL)
         mLockedAimCheckbox->SetChecked(selected, false);
+    MarkDirty();
+}
+
+bool ModesDialog::IsMiniGameSelected() const
+{
+    return mMiniGameCheckbox != NULL && mMiniGameCheckbox->IsChecked();
+}
+
+int ModesDialog::GetMiniGamePercent() const
+{
+    return mPendingMiniGamePercent;
+}
+
+void ModesDialog::SetMiniGamePercent(int thePercent)
+{
+    if (thePercent < 50)
+        thePercent = 50;
+    if (thePercent > 100)
+        thePercent = 100;
+    mPendingMiniGamePercent = thePercent;
+}
+
+void ModesDialog::SetMiniGameSelected(bool selected)
+{
+    if (mMiniGameCheckbox != NULL)
+        mMiniGameCheckbox->SetChecked(selected, false);
     MarkDirty();
 }
 

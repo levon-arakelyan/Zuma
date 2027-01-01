@@ -2137,8 +2137,8 @@ static Ball *ComputeAccuracyGuide(Gun *theGun, float theGunAngle, CurveMgr **the
     float dy = cosf(anAngle);
     float dx2 = dx;
     float dy2 = dy;
-    float dx3 = dx * 16.0f;
-    float dy3 = dy * 16.0f;
+    float dx3 = dx * Sexy::GetDefaultBallRadius();
+    float dy3 = dy * Sexy::GetDefaultBallRadius();
 
     const SexyVector3 aCenter(
         (float)theGun->GetCenterX() + dy * 50.0f,
@@ -4135,6 +4135,7 @@ void Board::SaveGame(const std::string &theFilePath)
 
         SyncState(aDataSync);
         aDataSync.SyncPointers();
+        aWriter.WriteShort(Sexy::GetDefaultBallRadius()); // at the end: older saves don't have it
         mApp->WriteBytesToFile(theFilePath, aWriter.mMemoryHandle, aWriter.mMemoryPosition);
         mApp->ClearUpdateBacklog();
         aUnkState = 0;
@@ -4217,7 +4218,23 @@ void Board::LoadGame(Buffer &theBuffer)
             SyncState(aDataSync);
             aDataSync.SyncPointers();
 
+            // Ball size the chains were saved with (Mini-Game may have changed since).
+            int aSavedRadius = Sexy::kNormalBallRadius;
+            try
+            {
+                aSavedRadius = aReader.ReadShort();
+            }
+            catch (DataReaderException &)
+            {
+                // Saved before Mini-Game existed: normal balls.
+            }
+
             WaitForLoadingThread();
+            if (aSavedRadius > 0 && aSavedRadius <= Sexy::kNormalBallRadius)
+            {
+                for (int i = 0; i < mNumCurves; i++)
+                    mCurveMgr[i]->RespaceChain(aSavedRadius);
+            }
             for (int i = 0; i < mNumCurves; i++)
                 mCurveMgr[i]->RestoreMovingHoleAfterLoad();
 

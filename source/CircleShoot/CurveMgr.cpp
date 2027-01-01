@@ -164,6 +164,37 @@ void CurveMgr::SetupLevel(LevelDesc *theDesc, SpriteMgr *theSpriteMgr, int theCu
     RecalcDangerPoint();
 }
 
+void CurveMgr::RespaceChain(int theOldRadius)
+{
+    // Every pair of neighbors moves apart (or together) by this much, so
+    // touching balls still touch and gaps stay as wide as they were.
+    float aDelta = 2.0f * (Sexy::GetDefaultBallRadius() - theOldRadius);
+    if (aDelta == 0.0f || mBallList.empty())
+        return;
+
+    if (aDelta > 0.0f)
+    {
+        // Bigger balls: hold the lead ball and push the rest back toward the
+        // entrance. Balls that don't fit wait to roll in again.
+        float aShift = 0.0f;
+        for (BallList::reverse_iterator anItr = mBallList.rbegin(); anItr != mBallList.rend(); ++anItr)
+        {
+            mWayPointMgr->SetWayPoint(*anItr, (*anItr)->GetWayPoint() - aShift);
+            aShift += aDelta;
+        }
+    }
+    else
+    {
+        // Smaller balls: hold the rear ball and pull the rest back to it.
+        float aShift = 0.0f;
+        for (BallList::iterator anItr = mBallList.begin(); anItr != mBallList.end(); ++anItr)
+        {
+            mWayPointMgr->SetWayPoint(*anItr, (*anItr)->GetWayPoint() + aShift);
+            aShift += aDelta;
+        }
+    }
+}
+
 void CurveMgr::ShiftChainToLoadedPath()
 {
     BallList chain;

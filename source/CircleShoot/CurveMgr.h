@@ -161,6 +161,8 @@ namespace Sexy
 
 		// Keep balls, gaps, and power-ups. Move them onto the path just loaded.
 		void ShiftChainToLoadedPath();
+		// Re-space a chain saved with another ball radius to the current one.
+		void RespaceChain(int theOldRadius);
 
 		void DrawCurve(CurveDrawer &theDrawer);
 		void DrawTunnel(CurveDrawer &theDrawer);

@@ -138,6 +138,7 @@ void HelpWidget1::Update()
 
 void HelpWidget1::Draw(Graphics *g)
 {
+    NormalBallSizeScope aNormalBalls;
     Widget::Draw(g);
     mGun->Draw(g);
     for (BulletList::iterator aBulletItr = mBulletList.begin();
@@ -279,6 +280,7 @@ HelpWidget2::~HelpWidget2()
 
 void HelpWidget2::Update()
 {
+    NormalBallSizeScope aNormalBalls;
     Widget::Update();
     if (mUpdateCnt < 100)
         return;
@@ -380,6 +382,7 @@ void HelpWidget2::Update()
 
 void HelpWidget2::Draw(Graphics *g)
 {
+    NormalBallSizeScope aNormalBalls;
     Widget::Draw(g);
     for (int i = 0; i < 6; i++)
     {
@@ -460,6 +463,7 @@ void HelpWidget3::Update()
 
 void HelpWidget3::Draw(Graphics *g)
 {
+    NormalBallSizeScope aNormalBalls;
     Widget::Draw(g);
     g->SetFont(Sexy::FONT_DIALOG);
     g->SetColor(Color(0xFFFFFF));

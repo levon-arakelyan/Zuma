@@ -90,6 +90,7 @@ namespace Sexy
         DialogType_LevelSwap = 37,
         DialogType_MultiGame = 38,
         DialogType_LockedAim = 39,
+        DialogType_MiniGame = 40,
         DialogType_Max,
     };
 
@@ -129,7 +130,22 @@ namespace Sexy
     void MirrorRect(int &x, int &y, int w, int h, MirrorType theMirror);
     void ImageMirror(MemoryImage *theImage, MirrorType theMirror);
 
-    inline int GetDefaultBallRadius() { return 16; }
+    // Ball radius in use: 16 normally, smaller in Mini-Game mode. Whole pixels,
+    // because chain spacing and collisions work in whole path points.
+    const int kNormalBallRadius = 16;
+    extern int gBallRadius;
+    inline int GetDefaultBallRadius() { return gBallRadius; }
+    inline float GetBallScale() { return (float)gBallRadius / (float)kNormalBallRadius; }
+
+    // Normal-size balls while in scope (the help screen's layout is fixed).
+    class NormalBallSizeScope
+    {
+        int mSavedRadius;
+
+    public:
+        NormalBallSizeScope() : mSavedRadius(gBallRadius) { gBallRadius = kNormalBallRadius; }
+        ~NormalBallSizeScope() { gBallRadius = mSavedRadius; }
+    };
 
     void DrawCheckboxText(Graphics *g, std::string const &theText, Widget *theWidget);
     void SetupButton(DialogButton *theButton, int numCols);

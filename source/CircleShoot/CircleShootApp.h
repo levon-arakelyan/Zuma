@@ -107,6 +107,8 @@ namespace Sexy
         int mLevelSwapIntervalSec;   // 1-60: seconds between board swaps
         bool mLockedAimMode;         // frog only turns to fixed positions (Q/E)
         int mLockedAimCount;         // 1-6 evenly spaced positions, first one up
+        bool mMiniGameMode;          // smaller balls
+        int mMiniGamePercent;        // 50-100, step 10: ball size
 
         bool IsColorBanned(int theColor) const;
         void RollRandomBannedColors(int theNumColors = -1);
@@ -173,6 +175,7 @@ namespace Sexy
         void DoLevelSwapDialog();
         void DoMultiGameDialog();
         void DoLockedAimDialog();
+        void DoMiniGameDialog();
         void DoModeHelpDialog(const std::string &theTitle, const std::string &theDescription);
         void DoConfirmContinueDialog(const std::string &theVerboseLevelString, const std::string &theDisplayName, int theScore);
         void DoGetReadyDialog();
@@ -207,6 +210,7 @@ namespace Sexy
         void FinishLevelSwapDialog(bool apply);
         void FinishMultiGameDialog(bool apply);
         void FinishLockedAimDialog(bool apply);
+        void FinishMiniGameDialog(bool apply);
         void FinishConfirmMainMenuDialog(bool mainMenu);
         void FinishStatsDialog(bool);
 

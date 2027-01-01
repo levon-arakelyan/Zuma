@@ -56,6 +56,7 @@ namespace Sexy
             Mode_MissileStrike,
             Mode_MultiGame,
             Mode_LockedAim,
+            Mode_MiniGame,
             Mode_Count
         };
     }
@@ -141,6 +142,7 @@ namespace Sexy
         bool IsMissileStrikeSelected() const;
         bool IsMultiGameSelected() const;
         bool IsLockedAimSelected() const;
+        bool IsMiniGameSelected() const;
 
         int GetLevelSwapIntervalSec() const;
         void SetLevelSwapIntervalSec(int sec);
@@ -213,6 +215,9 @@ namespace Sexy
         int GetLockedAimCount() const;
         void SetLockedAimCount(int theCount);
         void SetLockedAimSelected(bool selected);
+        int GetMiniGamePercent() const;
+        void SetMiniGamePercent(int thePercent);
+        void SetMiniGameSelected(bool selected);
 
         void PrepareClose();
 
@@ -239,6 +244,7 @@ namespace Sexy
         Checkbox *mMissileStrikeCheckbox;
         Checkbox *mMultiGameCheckbox;
         Checkbox *mLockedAimCheckbox;
+        Checkbox *mMiniGameCheckbox;
 
         ModeWidgetSlot mModeSlots[ModesCatalog::Mode_Count];
 
@@ -268,6 +274,7 @@ namespace Sexy
         int mPendingMultiFrogCount;
         int mPendingMultiGameCount;
         int mPendingLockedAimCount;
+        int mPendingMiniGamePercent;
         int mPendingLevelSwapIntervalSec;
         bool mPendingColorsBanRandom;
         int mPendingColorsBanRandomCount;
