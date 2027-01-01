@@ -33,6 +33,7 @@
 #include "Res.h"
 #include "WayPoint.h"
 #include "WorkerThread.h"
+#include "ModInfo.h"
 
 using namespace Sexy;
 
@@ -3285,6 +3286,12 @@ void Board::Draw(Graphics *g)
     // The strike button and aim screen stay still.
     if (aShakeX != 0 || aShakeY != 0)
         g->Translate(-aShakeX, -aShakeY);
+
+    // Mod name and version in the bottom-left corner.
+    std::string aVersion = std::string(ModInfo::kModName) + " v" + ModInfo::kModVersion;
+    g->SetFont(Sexy::FONT_DIALOG);
+    g->SetColor(Color(0xD5E520));
+    g->DrawString(aVersion, 6, mHeight - 6);
 
     if (mApp->mMissileStrikeMode && mGameState == GameState_Playing)
     {

@@ -19,6 +19,7 @@
 #include "ProfileMgr.h"
 #include "Res.h"
 #include "MainMenu.h"
+#include "ModInfo.h"
 
 #include <math.h>
 
@@ -119,6 +120,12 @@ void MainMenu::DrawOverlay(Graphics *g)
         g->FillRect(0, 0, CIRCLE_WINDOW_WIDTH, CIRCLE_WINDOW_HEIGHT);
         g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
     }
+
+    // Mod name and version in the bottom-left corner.
+    std::string aVersion = std::string(ModInfo::kModName) + " v" + ModInfo::kModVersion;
+    g->SetFont(Sexy::FONT_DIALOG);
+    g->SetColor(Color(0xD5E520));
+    g->DrawString(aVersion, 6, CIRCLE_WINDOW_HEIGHT - 6);
 }
 
 void MainMenu::OrderInManagerChanged()

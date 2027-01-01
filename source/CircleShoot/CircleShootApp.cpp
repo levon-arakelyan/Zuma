@@ -35,6 +35,7 @@
 #include "LockedAimDialog.h"
 #include "MiniGameDialog.h"
 #include "ModeDefaults.h"
+#include "ModInfo.h"
 #include "LevelSwapDialog.h"
 #include "ConfirmContinueDialog.h"
 #include "StatsDialog.h"
@@ -55,8 +56,8 @@ using namespace Sexy;
 
 CircleShootApp::CircleShootApp()
 {
-    mTitle = "Zuma Deluxe " + mProductVersion;
-    mRegKey = "PopCap\\Zuma";
+    mTitle = std::string(ModInfo::kModName) + " v" + ModInfo::kModVersion;
+    mRegKey = ModInfo::kRegKey;
 
     mAutoEnable3D = true;
 
@@ -165,8 +166,47 @@ CircleShootApp::~CircleShootApp()
     // mResourceManager->DeleteResources("");
 }
 
+// First launch of the mod: start from the original game's settings (volume,
+// screen mode, last player, saved modes) so nothing has to be set up again.
+// Does nothing once the mod has its own settings.
+static void CopyOriginalSettingsOnce()
+{
+    std::string aModKey = std::string("SOFTWARE\\") + ModInfo::kRegKey;
+    HKEY aKey;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, aModKey.c_str(), 0, KEY_READ, &aKey) == ERROR_SUCCESS)
+    {
+        RegCloseKey(aKey);
+        return;
+    }
+
+    std::string anOrigKey = std::string("SOFTWARE\\") + ModInfo::kOriginalRegKey;
+    HKEY aSrc;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, anOrigKey.c_str(), 0, KEY_READ, &aSrc) != ERROR_SUCCESS)
+        return;
+
+    HKEY aDest;
+    DWORD aDisp;
+    if (RegCreateKeyExA(HKEY_CURRENT_USER, aModKey.c_str(), 0, NULL, REG_OPTION_NON_VOLATILE,
+                        KEY_ALL_ACCESS, NULL, &aDest, &aDisp) == ERROR_SUCCESS)
+    {
+        // SHCopyKey copies the values and subkeys (shlwapi, loaded on demand).
+        typedef LONG(WINAPI * SHCopyKeyFunc)(HKEY, LPCSTR, HKEY, DWORD);
+        HMODULE aLib = LoadLibraryA("shlwapi.dll");
+        if (aLib != NULL)
+        {
+            SHCopyKeyFunc aCopy = (SHCopyKeyFunc)GetProcAddress(aLib, "SHCopyKeyA");
+            if (aCopy != NULL)
+                aCopy(aSrc, NULL, aDest, 0);
+            FreeLibrary(aLib);
+        }
+        RegCloseKey(aDest);
+    }
+    RegCloseKey(aSrc);
+}
+
 void CircleShootApp::Init()
 {
+    CopyOriginalSettingsOnce();
     SexyAppBase::Init();
 
     mMaxExecutions = GetInteger("MaxExecutions", 0);

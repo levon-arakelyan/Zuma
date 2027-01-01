@@ -63,6 +63,8 @@ mono_crash.*
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
+# ...except the player readme template at the repo root
+!/release/
 [Rr]eleases/
 x64/
 x86/
@@ -76,6 +78,7 @@ bld/
 [Ll]ogs/
 out/
 build/
+dist/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
